@@ -219,5 +219,11 @@
     "restore": "Restaurer",
     "none": "Aucun produit ici. Ajoutez-en un.",
     "noneArchived": "Aucun produit archivé."
+  },
+  "lists": {
+    "label": "Listes",
+    "new": "Nouvelle liste",
+    "namePlaceholder": "Nom de la liste (ex. Coop, Migros)",
+    "manage": "Renommer ou supprimer des listes"
   }
 }

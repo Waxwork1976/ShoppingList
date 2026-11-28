@@ -30,6 +30,7 @@ onBeforeUnmount(() => p.stopEditing())
           <NuxtLink to="/" class="brand">← Panier</NuxtLink>
           <span class="mode">{{ t('store.mode', { name: p.me.value?.name }) }}</span>
         </div>
+        <div v-if="p.lists.value.length > 1" class="list-name">{{ p.view.value?.list.name }}</div>
         <div class="counter">
           <span class="big">{{ progress.remaining }}</span>
           <span class="label">{{ t('store.toFind1', progress.remaining) }}<br>{{ t('store.toFind2', progress.remaining) }}</span>
@@ -40,6 +41,7 @@ onBeforeUnmount(() => p.stopEditing())
     </template>
 
     <div class="store">
+      <ListSwitcher v-if="p.lists.value.length > 1" mode="store" />
       <ListBanners />
       <div v-if="!sections.length" class="empty">{{ t('store.empty') }}</div>
       <div v-for="s in sections" :key="s.category.id">
@@ -86,6 +88,7 @@ onBeforeUnmount(() => p.stopEditing())
 .store-head { background: var(--color-accent); color: var(--color-bg); padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
 .brand { font-family: var(--font-heading); font-weight: 800; font-size: 18px; color: var(--color-bg); text-decoration: none; }
 .mode { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.list-name { font-family: var(--font-heading); font-weight: 800; font-size: 22px; }
 .counter { display: flex; align-items: flex-end; gap: 12px; }
 .big { font-family: var(--font-heading); font-weight: 800; font-size: 88px; line-height: .8; letter-spacing: -0.04em; }
 .label { font-size: 15px; line-height: 1.2; padding-bottom: 4px; }

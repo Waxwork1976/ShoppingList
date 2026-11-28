@@ -75,6 +75,7 @@ onBeforeUnmount(() => p.stopEditing())
 
       <!-- The list -->
       <section class="list">
+        <ListSwitcher mode="list" />
         <div class="list-head">
           <div>
             <h1 class="desk-title">{{ p.view.value?.list.name ?? t('list.title') }}</h1>

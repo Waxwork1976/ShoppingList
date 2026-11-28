@@ -2,7 +2,9 @@ import type {
   AppSettings, Bootstrap, Catalog, CatalogDoc, Category, FinishResult, ListItem, ListView, Me, Product, PromoView,
   ShoppingList, Template,
 } from '~/types'
-import { isLockedByOther, localName } from '~/utils/logic'
+import { isLockedByOther, localName, shopProgress } from '~/utils/logic'
+
+type ListProgress = ReturnType<typeof shopProgress>
 import { ApiError, useApi } from './useApi'
 
 const LIST_KEY = 'panier.list'
@@ -29,6 +31,7 @@ export function usePanier() {
   const loadError = useState<string | null>('p.loadError', () => null)
   const toast = useState<string | null>('p.toast', () => null)
   const editing = useState<boolean>('p.editing', () => false)
+  const listCounts = useState<Record<string, ListProgress>>('p.listCounts', () => ({}))
 
   // ---- derived ----
   const products = computed(() => catalog.value.products.filter(p => !p.archived))
@@ -77,11 +80,29 @@ export function usePanier() {
     if (seq === writeSeq) view.value = v
   }
 
-  function selectList(id: string) {
+  /** Switches the current list. On an editing page the lock moves with it: released on the old list, taken on the new one. */
+  async function selectList(id: string) {
+    if (id === listId.value && view.value) return
+    const wasEditing = editing.value
+    if (wasEditing) await stopEditing()
+    if (view.value) listCounts.value = { ...listCounts.value, [view.value.list.listId]: shopProgress(view.value.items) }
     listId.value = id
     safeStorage(() => localStorage.setItem(LIST_KEY, id))
     view.value = null
-    return refreshList()
+    await refreshList()
+    if (wasEditing) await startEditing()
+  }
+
+  /** Item counts of every list, for the list switcher (the current list is always counted live). */
+  async function refreshListCounts() {
+    const others = lists.value.filter(l => l.listId !== listId.value)
+    const views = await Promise.all(others.map(l => api.get<ListView>(`/lists/${l.listId}`).catch(() => null)))
+    const next: Record<string, ListProgress> = {}
+    for (const v of views) if (v) next[v.list.listId] = shopProgress(v.items)
+    listCounts.value = next
+  }
+  function listProgress(id: string): ListProgress | undefined {
+    return id === listId.value && view.value ? shopProgress(view.value.items) : listCounts.value[id]
   }
 
   // ---- one editor at a time ----
@@ -340,7 +361,7 @@ export function usePanier() {
     me, settings, catalog, lists, listId, view, promos, loaded, loadError, toast, editing,
     products, productById, categoryById, categories, items, itemByProduct, lock, readOnly, lockedBy, otherMembers,
     name, productName, categoryOfItem,
-    load, refreshList, selectList, startEditing, stopEditing, startWatching, stopTimers,
+    load, refreshList, selectList, refreshListCounts, listProgress, startEditing, stopEditing, startWatching, stopTimers,
     setQuantity, increment, decrement, addByName, toggle, addTemplate, restockLow, finishShopping, sendNotice,
     reloadCatalog, setStock, toggleStar, saveCatalog, deleteCatalog, saveSettings, uploadImage,
     createList, renameList, deleteList, loadPromos, analysePromos, refreshPromos, notify, handleError,

@@ -27,7 +27,6 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     if: ${{ vars.AZURE_CLIENT_ID != '' }}
-    environment: production
     steps:
       - uses: actions/checkout@v4
 

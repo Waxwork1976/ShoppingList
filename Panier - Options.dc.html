@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/modernist-956b583c-6e43-43e7-91c8-3babbe292ce5/styles.css">
+<script src="_ds/modernist-956b583c-6e43-43e7-91c8-3babbe292ce5/_ds_bundle.js"></script>
+<style>body{margin:0;background:#e4e3e3;font-family:var(--font-body)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-600)}.dv-turn{padding:40px 44px 32px;border-bottom:2px solid var(--color-divider);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#201e1d;color:#fff;text-decoration:none}.dv-tname{font:600 13px/1.2 var(--font-body);color:#201e1d}.dv-opts{display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#201e1d;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 12px/1.3 var(--font-body);color:rgba(0,0,0,.65)}.dv-opt:target .dv-oid{background:#138597;color:#fff}.dv-next{margin:22px 0 0;font:12px/1.5 var(--font-body);color:rgba(0,0,0,.6)}</style>
+</helmet>
+<section class="dv-turn" id="t3">
+  <div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">Promos — the app reads your store’s promotions page and lists the deals. Deals on your favorites, low stock or the current list rise to the top.</span></div>
+  <div class="dv-opts">
+    <div class="dv-opt" id="3a">
+      <div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Promos tab — first-time setup (paste the store’s promotions page), then the deal list. Try “Analyser” and the filters.</div>
+      <div style="display:flex;gap:32px;align-items:flex-start">
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:375px;height:760px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div style="padding:16px 16px 12px;display:flex;flex-direction:column;gap:4px;border-bottom:2px solid var(--color-text)">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--font-heading);font-weight:800;font-size:18px">Panier</span><span style="width:32px;height:32px;display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:12px;font-weight:800">M</span></div>
+            <div style="font-family:var(--font-heading);font-weight:800;font-size:28px;letter-spacing:-0.02em;line-height:1.1;margin-top:6px">Promos</div>
+            <div style="font-size:13px;color:var(--color-neutral-700)">{{ storeLine }}</div>
+          </div>
+          <sc-if value="{{ storeSetup }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:14px">
+              <div style="font-family:var(--font-heading);font-weight:800;font-size:22px;line-height:1.15">Votre magasin préféré</div>
+              <div style="font-size:14px;color:var(--color-neutral-700)">Collez l’adresse de sa page promotions. Panier la relit chaque matin et compare avec vos favoris et votre stock.</div>
+              <div class="field"><label>Page promotions</label><input class="input" style="min-height:48px" placeholder="https://www.monmagasin.fr/promotions" value="{{ storeUrl }}" onChange="{{ setStoreUrl }}"></div>
+              <sc-if value="{{ parsing }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px">Lecture de la page… {{ parsePct }}</div><div style="height:4px;background:var(--color-neutral-200)"><div style="height:4px;background:var(--color-accent);width:{{ parsePct }};transition:width .2s"></div></div></div></sc-if>
+              <button class="btn btn-primary btn-block" style="margin:0;min-height:48px;justify-content:space-between" onClick="{{ parse }}"><span>Analyser le site</span><span>→</span></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ storeReady }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:12px 16px 0"><div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none">
+              <sc-for list="{{ promoFilters }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.onClick }}" style="flex:none;min-height:36px;padding:0 12px;border:1px solid var(--color-divider);background:{{ c.bg }};color:{{ c.ink }};font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">{{ c.label }}</button></sc-for>
+            </div></div>
+            <div style="flex:1;overflow-y:auto;padding:0 16px 16px">
+              <sc-for list="{{ promos }}" as="p" hint-placeholder-count="6">
+                <div style="display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 0;border-bottom:1px solid var(--color-divider)">
+                  <div style="width:64px;flex:none;display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-weight:800;font-size:20px;line-height:1;color:var(--color-accent)">{{ p.deal }}</span><span style="font-size:11px;color:var(--color-neutral-700)">→ {{ p.until }}</span></div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;line-height:1.25">{{ p.name }}</span><div style="display:flex;gap:6px;align-items:baseline;flex-wrap:wrap"><span style="font-weight:800;font-size:14px">{{ p.price }}</span><span style="font-size:12px;color:var(--color-neutral-600);text-decoration:line-through">{{ p.old }}</span><sc-if value="{{ p.hasWhy }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent" style="font-size:10px;padding:2px 6px">{{ p.why }}</span></sc-if></div></div>
+                  <button onClick="{{ p.onAdd }}" aria-label="Ajouter" style="min-width:44px;height:44px;padding:0 10px;border:1px solid {{ p.btnBorder }};background:{{ p.btnBg }};color:{{ p.btnInk }};font:inherit;font-size:13px;font-weight:800;cursor:pointer" style-hover="background:var(--color-accent-100)">{{ p.btnLabel }}</button>
+                </div>
+              </sc-for>
+            </div>
+            <div style="padding:10px 16px;border-top:2px solid var(--color-text);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--color-neutral-700)"><span>{{ promoCount }} promos · lues à 7:02</span><button class="btn btn-ghost" style="font-size:12px" onClick="{{ resetStore }}">Changer de magasin</button></div>
+          </sc-if>
+        </div>
+
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:1040px;height:680px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div class="nav" style="padding:12px 24px"><span class="nav-brand">Panier</span><span style="font-size:13px;color:var(--color-neutral-700)">Liste · {{ totalItems }}</span><span style="font-size:13px;color:var(--color-neutral-700)">Inventaire · {{ lowCount }} bas</span><span style="font-size:13px;font-weight:800;color:var(--color-accent)">Promos · {{ matchCount }} pour vous</span><span style="width:32px;height:32px;display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:12px;font-weight:800">M</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--color-text)">
+            <div style="background:var(--color-accent);color:var(--color-bg);padding:16px 24px;display:flex;align-items:flex-end;gap:12px"><span style="font-family:var(--font-heading);font-weight:800;font-size:56px;line-height:0.85">{{ matchCount }}</span><span style="font-size:13px;font-weight:600;line-height:1.2">promos sur ce que<br>vous achetez déjà</span></div>
+            <div style="padding:16px 24px;border-right:1px solid var(--color-divider);display:flex;flex-direction:column;justify-content:flex-end;gap:2px"><span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">Économie possible</span><span style="font-family:var(--font-heading);font-weight:800;font-size:32px;line-height:1">{{ savings }}</span></div>
+            <div style="padding:16px 24px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px"><span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">Source</span><span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ storeHost }}</span><span style="font-size:12px;color:var(--color-neutral-700)">Lue ce matin à 7:02 · {{ promoCount }} promos</span></div>
+          </div>
+          <div style="padding:12px 24px;border-bottom:1px solid var(--color-divider)"><div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none">
+              <sc-for list="{{ promoFilters }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.onClick }}" style="flex:none;min-height:36px;padding:0 12px;border:1px solid var(--color-divider);background:{{ c.bg }};color:{{ c.ink }};font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">{{ c.label }}</button></sc-for>
+            </div></div>
+          <div style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start">
+            <sc-for list="{{ promos }}" as="p" hint-placeholder-count="8">
+              <div style="min-height:170px;padding:14px;border-right:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider);border-top:3px solid {{ p.bar }};display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+                <div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--font-heading);font-weight:800;font-size:28px;line-height:1;color:var(--color-accent)">{{ p.deal }}</span><span style="font-size:11px;color:var(--color-neutral-700)">→ {{ p.until }}</span></div><span style="font-size:14px;line-height:1.25">{{ p.name }}</span><sc-if value="{{ p.hasWhy }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent" style="align-self:flex-start;font-size:10px;padding:2px 6px">{{ p.why }}</span></sc-if></div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div style="display:flex;flex-direction:column"><span style="font-weight:800;font-size:16px">{{ p.price }}</span><span style="font-size:12px;color:var(--color-neutral-600);text-decoration:line-through">{{ p.old }}</span></div><button onClick="{{ p.onAdd }}" style="min-height:36px;padding:0 10px;border:1px solid {{ p.btnBorder }};background:{{ p.btnBg }};color:{{ p.btnInk }};font:inherit;font-size:12px;font-weight:800;cursor:pointer" style-hover="background:var(--color-accent-100)">{{ p.btnLabel }}</button></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="dv-next">Try next: “show promos inline on the list in <a class="dv-oid" href="#1a">1a</a>” · “notify me when a favorite goes on sale” · “compare two stores”</p>
+</section>
+<section class="dv-turn" id="t2">
+  <div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Inventaire — what’s at home. Each product has a stock and a minimum; below the minimum it’s flagged and goes to the list in one tap. When Leo taps “Terminer les courses” in <a class="dv-oid" href="#1c">1c</a>, what he bought is added to the stock.</span></div>
+  <div class="dv-opts">
+    <div class="dv-opt" id="2a">
+      <div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Inventory list — a second tab next to the list. Stock − / + as she uses things; a bar shows stock against the minimum.</div>
+      <div style="display:flex;gap:32px;align-items:flex-start">
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:375px;height:760px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div style="padding:16px 16px 12px;display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--font-heading);font-weight:800;font-size:18px">Panier</span><span style="width:32px;height:32px;display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:12px;font-weight:800">M</span></div>
+            <div style="font-family:var(--font-heading);font-weight:800;font-size:28px;letter-spacing:-0.02em;line-height:1.1;margin-top:6px">À la maison</div>
+          </div>
+          <sc-if value="{{ hasLow }}" hint-placeholder-val="{{ true }}"><div style="background:var(--color-accent);color:var(--color-bg);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;align-items:flex-end;gap:10px"><span style="font-family:var(--font-heading);font-weight:800;font-size:48px;line-height:0.85">{{ lowCount }}</span><span style="font-size:13px;line-height:1.2;font-weight:600">bientôt<br>épuisés</span></div><button onClick="{{ restockAll }}" style="min-height:44px;padding:0 14px;border:2px solid var(--color-bg);background:none;color:var(--color-bg);font:inherit;font-size:13px;font-weight:800;cursor:pointer" style-hover="background:var(--color-accent-600)">Tout ajouter à la liste →</button></div></sc-if><sc-if value="{{ noLow }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 16px;border-bottom:2px solid var(--color-divider);font-size:13px;color:var(--color-neutral-700)">Stock OK — rien à racheter.</div></sc-if>
+          <div style="flex:1;overflow-y:auto;padding:0 16px 16px">
+            <sc-for list="{{ invSections }}" as="s" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column">
+                <h6 style="margin:0;padding:16px 0 8px;border-bottom:2px solid var(--color-text)">{{ s.name }}</h6>
+                <sc-for list="{{ s.items }}" as="it" hint-placeholder-count="2">
+                  <div style="display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--color-divider)">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:15px">{{ it.name }}</span><span style="font-size:12px;color:{{ it.statusInk }};font-weight:600">{{ it.status }}</span></div>
+                      <div style="display:flex;border:1px solid var(--color-divider)"><button aria-label="Moins" onClick="{{ it.onStockDec }}" style="width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:16px;color:var(--color-text)" style-hover="background:var(--color-neutral-200)">−</button><div style="width:36px;display:grid;place-items:center;font-weight:800;font-size:15px;border-left:1px solid var(--color-divider);border-right:1px solid var(--color-divider)">{{ it.stock }}</div><button aria-label="Plus" onClick="{{ it.onStockInc }}" style="width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:16px;color:var(--color-accent)" style-hover="background:var(--color-accent-100)">+</button></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:var(--color-neutral-200)"><div style="height:4px;width:{{ it.barPct }};background:{{ it.barColor }}"></div></div>
+                      <sc-if value="{{ it.canRestock }}" hint-placeholder-val="{{ false }}"><button onClick="{{ it.onRestock }}" style="min-height:32px;padding:0 10px;border:1px solid var(--color-accent);background:none;color:var(--color-accent);font:inherit;font-size:12px;font-weight:800;cursor:pointer" style-hover="background:var(--color-accent-100)">+{{ it.need }} à la liste</button></sc-if>
+                      <sc-if value="{{ it.onList }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--color-neutral-700)">Sur la liste ×{{ it.qty }}</span></sc-if>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--color-text)"><div style="min-height:56px;display:flex;align-items:center;padding:0 16px;font-size:13px;font-weight:600;color:var(--color-neutral-700);border-right:1px solid var(--color-divider)">Liste · {{ totalItems }}</div><div style="min-height:56px;display:flex;align-items:center;padding:0 16px;font-size:13px;font-weight:800;border-top:3px solid var(--color-accent);margin-top:-2px">Inventaire · {{ lowCount }} bas</div></div>
+        </div>
+
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:1040px;height:680px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div class="nav" style="padding:12px 24px"><span class="nav-brand">Panier</span><span style="font-size:13px;color:var(--color-neutral-700)">Liste · {{ totalItems }}</span><span style="font-size:13px;font-weight:800;color:var(--color-accent)">Inventaire · {{ lowCount }} bas</span><span style="width:32px;height:32px;display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:12px;font-weight:800">M</span></div>
+          <sc-if value="{{ hasLow }}" hint-placeholder-val="{{ true }}"><div style="background:var(--color-accent);color:var(--color-bg);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;align-items:flex-end;gap:10px"><span style="font-family:var(--font-heading);font-weight:800;font-size:48px;line-height:0.85">{{ lowCount }}</span><span style="font-size:13px;line-height:1.2;font-weight:600">bientôt<br>épuisés</span></div><button onClick="{{ restockAll }}" style="min-height:44px;padding:0 14px;border:2px solid var(--color-bg);background:none;color:var(--color-bg);font:inherit;font-size:13px;font-weight:800;cursor:pointer" style-hover="background:var(--color-accent-600)">Tout ajouter à la liste →</button></div></sc-if><sc-if value="{{ noLow }}" hint-placeholder-val="{{ false }}"><div style="padding:16px 28px;border-bottom:2px solid var(--color-divider);font-size:13px;color:var(--color-neutral-700)">Stock OK — rien à racheter.</div></sc-if>
+          <div style="flex:1;overflow-y:auto;padding:12px 28px 20px">
+            <table class="table">
+              <thead><tr><th>Produit</th><th>Rayon</th><th style="width:130px">À la maison</th><th style="width:130px">Minimum</th><th style="width:150px">Niveau</th><th style="width:170px"></th></tr></thead>
+              <tbody>
+                <sc-for list="{{ invRows }}" as="r" hint-placeholder-count="10">
+                  <tr>
+                    <td><div style="display:flex;flex-direction:column"><span>{{ r.name }}</span><span style="font-size:12px;font-weight:600;color:{{ r.statusInk }}">{{ r.status }}</span></div></td>
+                    <td style="color:var(--color-neutral-700);font-size:13px">{{ r.cat }}</td>
+                    <td><div style="display:flex;border:1px solid var(--color-divider)"><button aria-label="Moins" onClick="{{ r.onStockDec }}" style="width:30px;height:30px;border:0;background:none;cursor:pointer;font-size:16px;color:var(--color-text)" style-hover="background:var(--color-neutral-200)">−</button><div style="width:22px;display:grid;place-items:center;font-weight:800;font-size:15px;border-left:1px solid var(--color-divider);border-right:1px solid var(--color-divider)">{{ r.stock }}</div><button aria-label="Plus" onClick="{{ r.onStockInc }}" style="width:30px;height:30px;border:0;background:none;cursor:pointer;font-size:16px;color:var(--color-accent)" style-hover="background:var(--color-accent-100)">+</button></div></td>
+                    <td><div style="display:flex;border:1px solid var(--color-divider)"><button aria-label="Moins" onClick="{{ r.onMinDec }}" style="width:30px;height:30px;border:0;background:none;cursor:pointer;font-size:16px;color:var(--color-text)" style-hover="background:var(--color-neutral-200)">−</button><div style="width:22px;display:grid;place-items:center;font-weight:800;font-size:15px;border-left:1px solid var(--color-divider);border-right:1px solid var(--color-divider)">{{ r.min }}</div><button aria-label="Plus" onClick="{{ r.onMinInc }}" style="width:30px;height:30px;border:0;background:none;cursor:pointer;font-size:16px;color:var(--color-accent)" style-hover="background:var(--color-accent-100)">+</button></div></td>
+                    <td><div style="height:4px;background:var(--color-neutral-200)"><div style="height:4px;width:{{ r.barPct }};background:{{ r.barColor }}"></div></div></td>
+                    <td><sc-if value="{{ r.canRestock }}" hint-placeholder-val="{{ false }}"><button class="btn btn-secondary" style="min-height:30px;font-size:12px;justify-content:space-between;width:100%" onClick="{{ r.onRestock }}"><span>+{{ r.need }} à la liste</span><span>→</span></button></sc-if><sc-if value="{{ r.onList }}" hint-placeholder-val="{{ false }}"><span class="tag tag-neutral">Sur la liste ×{{ r.qty }}</span></sc-if></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="2b">
+      <div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Tour du placard — a quick count, one product at a time: tap how many are left and it moves on. Good for a check before writing the list.</div>
+      <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:375px;height:760px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--color-text)"><span style="font-family:var(--font-heading);font-weight:800;font-size:18px">Tour du placard</span><span style="font-size:13px;font-weight:800">{{ revPos }}</span></div>
+        <div style="height:4px;background:var(--color-neutral-200)"><div style="height:4px;background:var(--color-accent);width:{{ revPct }}"></div></div>
+        <sc-if value="{{ revActive }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:24px 16px 16px;gap:16px">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <h6 style="margin:0;color:var(--color-accent)">{{ rev.cat }}</h6>
+              <div style="font-family:var(--font-heading);font-weight:800;font-size:44px;line-height:0.95;letter-spacing:-0.03em">{{ rev.name }}</div>
+              <div style="font-size:14px;color:var(--color-neutral-700)">Il en reste combien ? · minimum {{ rev.min }}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--color-text);border-left:1px solid var(--color-divider)">
+              <sc-for list="{{ revChoices }}" as="c" hint-placeholder-count="6">
+                <button onClick="{{ c.onPick }}" style="min-height:84px;padding:10px 12px;border:0;border-right:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider);background:{{ c.bg }};color:{{ c.ink }};font-family:var(--font-heading);font-weight:800;font-size:36px;cursor:pointer;text-align:left;display:flex;align-items:flex-end" style-hover="background:var(--color-accent-100)">{{ c.label }}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px"><button class="btn btn-ghost" onClick="{{ revBack }}">← Précédent</button><button class="btn btn-secondary" style="min-height:44px" onClick="{{ revSkip }}">Passer</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ revDone }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:24px 16px 16px">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="font-family:var(--font-heading);font-weight:800;font-size:44px;line-height:0.95;letter-spacing:-0.03em">Placard vérifié.</div>
+              <div style="font-size:15px;color:var(--color-neutral-700)">{{ lowCount }} produits sous le minimum.</div>
+              <div style="display:flex;flex-direction:column;margin-top:12px;border-top:2px solid var(--color-text)">
+                <sc-for list="{{ lowList }}" as="l" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;min-height:44px;align-items:center;border-bottom:1px solid var(--color-divider);font-size:15px"><span>{{ l.name }}</span><span style="font-weight:800">+{{ l.need }}</span></div></sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-primary btn-block" style="margin:0;min-height:48px;justify-content:space-between" onClick="{{ restockAll }}"><span>Tout ajouter à la liste</span><span>→</span></button>
+              <button class="btn btn-ghost" style="align-self:flex-start" onClick="{{ revRestart }}">Recommencer</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+  <p class="dv-next">Try next: “put the inventory tab into <a class="dv-oid" href="#1c">1c</a>” · “add expiry dates for fresh food” · “let Leo update stock too”</p>
+</section>
+<section class="dv-turn" id="t1">
+  <div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Panier — three layouts for the shared list, dark water-blue theme, phone + laptop. She can prepare the list on either. Everything is live and shares one list: change a quantity in one option and the others update.</span></div>
+  <div style="max-width:1100px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0 0 36px;font-size:13px;line-height:1.5;color:var(--color-neutral-800)">
+    <div style="border-top:2px solid var(--color-text);padding-top:8px"><b>Assumed</b><br>French UI · two people: Maya writes the list, Leo shops · simple counts (×3).</div>
+    <div style="border-top:2px solid var(--color-text);padding-top:8px"><b>Sign-in</b><br>Microsoft Entra ID only — one “Se connecter avec Microsoft” button, access limited to your two accounts.</div>
+    <div style="border-top:2px solid var(--color-text);padding-top:8px"><b>Favorites</b><br>Both kinds: saved lists (“Semaine”, “Apéro”) added in one tap, and starred products for quick re-add.</div>
+    <div style="border-top:2px solid var(--color-text);padding-top:8px"><b>In the store</b><br>Tick items into the basket, or flag “Introuvable” so she knows what was missing.</div>
+  </div>
+  <div class="dv-opts">
+
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Rayons — classic list grouped by category, steppers on every row. Laptop: categories · list · favorites.</div>
+      <div style="display:flex;gap:32px;align-items:flex-start">
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:375px;height:760px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden;position:relative">
+          <div style="padding:16px 16px 12px;border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--font-heading);font-weight:800;font-size:18px">Panier</span><span style="width:32px;height:32px;display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:12px;font-weight:800">M</span></div>
+            <div style="font-family:var(--font-heading);font-weight:800;font-size:28px;letter-spacing:-0.02em;line-height:1.1;margin-top:8px">Courses</div>
+            <div style="font-size:13px;color:var(--color-neutral-700)">{{ totalLabel }} · partagée avec Leo</div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:0 16px 88px">
+            <sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;padding:20px 0 8px;border-bottom:2px solid var(--color-text)"><h6 style="margin:0">{{ s.name }}</h6><span style="font-size:12px;color:var(--color-neutral-700)">{{ s.count }}</span></div>
+                <sc-for list="{{ s.items }}" as="it" hint-placeholder-count="2">
+                  <div style="display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--color-divider)">
+                    <button aria-label="Favori" onClick="{{ it.onFav }}" style="width:32px;height:44px;border:0;background:none;padding:0;cursor:pointer;color:{{ it.starColor }};display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{ it.starFill }}" stroke="currentColor" stroke-width="2"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"></path></svg></button>
+                    <div style="flex:1;font-size:15px;min-width:0;text-decoration:{{ it.deco }};color:{{ it.ink }}">{{ it.name }}</div>
+                    <div style="display:flex;border:1px solid var(--color-divider)">
+                      <button aria-label="Moins" onClick="{{ it.onDec }}" style="width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--color-text)" style-hover="background:var(--color-neutral-300)">−</button>
+                      <div style="width:36px;display:grid;place-items:center;font-weight:800;font-size:15px;border-left:1px solid var(--color-divider);border-right:1px solid var(--color-divider)">{{ it.qty }}</div>
+                      <button aria-label="Plus" onClick="{{ it.onInc }}" style="width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--color-accent)" style-hover="background:var(--color-accent-100)">+</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:var(--color-bg);border-top:2px solid var(--color-text);display:flex;gap:8px">
+            <input class="input" style="min-height:48px;flex:1" placeholder="Ajouter dans {{ activeCatName }}…" value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ draftKey }}">
+            <button class="btn btn-primary" aria-label="Ajouter" style="width:48px;height:48px;padding:0" onClick="{{ addDraft }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </div>
+        </div>
+
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:1040px;height:680px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div class="nav" style="padding:12px 24px"><span class="nav-brand">Panier</span><span style="font-size:13px;color:var(--color-neutral-700)">Maya + Leo</span><span style="width:32px;height:32px;display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:12px;font-weight:800">M</span></div>
+          <div style="flex:1;display:grid;grid-template-columns:200px minmax(0,1fr) 280px;min-height:0">
+            <div style="border-right:2px solid var(--color-divider);padding:20px 0;display:flex;flex-direction:column;gap:2px">
+              <h6 style="margin:0 20px 8px">Rayons</h6>
+              <sc-for list="{{ cells }}" as="c" hint-placeholder-count="10">
+                <button onClick="{{ c.onClick }}" style="display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:0 20px 0 17px;border:0;border-left:3px solid {{ c.bar }};background:{{ c.tint }};font:inherit;font-size:14px;color:var(--color-text);cursor:pointer;text-align:left" style-hover="background:var(--color-neutral-200)"><span>{{ c.name }}</span><span style="color:var(--color-neutral-700);font-size:12px">{{ c.countLabel }}</span></button>
+              </sc-for>
+            </div>
+            <div style="overflow-y:auto;padding:20px 28px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:12px;border-bottom:2px solid var(--color-text)">
+                <div><div style="font-family:var(--font-heading);font-weight:800;font-size:32px;letter-spacing:-0.02em;line-height:1.1">Courses</div><div style="font-size:13px;color:var(--color-neutral-700)">{{ totalLabel }} · Leo voit cette liste en direct</div></div>
+                <div style="display:flex;gap:8px"><input class="input" style="width:220px;min-height:40px" placeholder="Ajouter dans {{ activeCatName }}…" value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ draftKey }}"><button class="btn btn-primary" style="min-height:40px" onClick="{{ addDraft }}">Ajouter</button></div>
+              </div>
+              <sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+                <div style="display:grid;grid-template-columns:150px minmax(0,1fr);border-bottom:2px solid var(--color-divider);padding:8px 0">
+                  <h6 style="margin:12px 0 0">{{ s.name }}</h6>
+                  <div style="display:flex;flex-direction:column">
+                    <sc-for list="{{ s.items }}" as="it" hint-placeholder-count="2">
+                      <div style="display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--color-neutral-300)">
+                        <button aria-label="Favori" onClick="{{ it.onFav }}" style="width:28px;height:36px;border:0;background:none;padding:0;cursor:pointer;color:{{ it.starColor }};display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="{{ it.starFill }}" stroke="currentColor" stroke-width="2"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"></path></svg></button>
+                        <div style="flex:1;font-size:14px;text-decoration:{{ it.deco }};color:{{ it.ink }}">{{ it.name }}</div>
+                        <div style="display:flex;border:1px solid var(--color-divider)">
+                          <button aria-label="Moins" onClick="{{ it.onDec }}" style="width:32px;height:32px;border:0;background:none;cursor:pointer;font-size:16px;color:var(--color-text)" style-hover="background:var(--color-neutral-300)">−</button>
+                          <div style="width:32px;display:grid;place-items:center;font-weight:800;font-size:14px;border-left:1px solid var(--color-divider);border-right:1px solid var(--color-divider)">{{ it.qty }}</div>
+                          <button aria-label="Plus" onClick="{{ it.onInc }}" style="width:32px;height:32px;border:0;background:none;cursor:pointer;font-size:16px;color:var(--color-accent)" style-hover="background:var(--color-accent-100)">+</button>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="border-left:2px solid var(--color-divider);padding:20px;display:flex;flex-direction:column;gap:12px;overflow-y:auto">
+              <h6 style="margin:0">Listes favorites</h6>
+              <sc-for list="{{ templates }}" as="t" hint-placeholder-count="2">
+                <div class="card" style="gap:6px">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="card-title" style="font-size:16px">{{ t.name }}</div><div class="card-meta">{{ t.count }} produits</div></div>
+                  <div class="card-body" style="font-size:12px">{{ t.preview }}</div>
+                  <button class="btn btn-secondary btn-block" style="min-height:36px;justify-content:space-between;margin-top:4px" onClick="{{ t.onApply }}"><span>Ajouter à la liste</span><span>+</span></button>
+                </div>
+              </sc-for>
+              <div style="height:2px;background:var(--color-divider);margin-top:8px"></div>
+              <h6 style="margin:0">Produits favoris</h6>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ favOff }}" as="f" hint-placeholder-count="4">
+                  <button class="tag tag-neutral" style="border:1px solid var(--color-divider);cursor:pointer;font:inherit;font-size:12px;min-height:30px;gap:6px" style-hover="background:var(--color-accent-100)" onClick="{{ f.onAdd }}">+ {{ f.name }}</button>
+                </sc-for>
+              </div>
+              <sc-if value="{{ noFavOff }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--color-neutral-700)">Tous vos favoris sont déjà dans la liste.</div></sc-if>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Grille — the Modernist grid as the interface: pick a rayon cell, then tap product tiles; the big number is the quantity.</div>
+      <div style="display:flex;gap:32px;align-items:flex-start">
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:375px;height:760px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div style="padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--color-text)"><span style="font-family:var(--font-heading);font-weight:800;font-size:18px">Panier</span><span style="font-size:13px"><b>{{ totalItems }}</b> dans la liste</span></div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:2px solid var(--color-text)">
+            <sc-for list="{{ cells }}" as="c" hint-placeholder-count="10">
+              <button onClick="{{ c.onClick }}" style="min-height:48px;padding:0 12px;border:0;border-right:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider);background:{{ c.fill }};color:{{ c.fillInk }};font:inherit;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left"><span>{{ c.name }}</span><span style="font-weight:800">{{ c.countLabel }}</span></button>
+            </sc-for>
+          </div>
+          <div style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
+            <sc-for list="{{ catTiles }}" as="p" hint-placeholder-count="6">
+              <div style="min-height:132px;padding:12px;border-right:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider);border-top:3px solid {{ p.bar }};display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:{{ p.bg }}">
+                <div style="display:flex;justify-content:space-between;gap:4px"><span style="font-size:14px;font-weight:600;line-height:1.25">{{ p.name }}</span><button aria-label="Favori" onClick="{{ p.onFav }}" style="border:0;background:none;padding:0;cursor:pointer;color:{{ p.starColor }};height:20px"><svg width="14" height="14" viewBox="0 0 24 24" fill="{{ p.starFill }}" stroke="currentColor" stroke-width="2"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"></path></svg></button></div>
+                <div style="display:flex;align-items:flex-end;justify-content:space-between">
+                  <span style="font-family:var(--font-heading);font-weight:800;font-size:40px;line-height:0.9;color:{{ p.numInk }}">{{ p.qty }}</span>
+                  <div style="display:flex;gap:4px">
+                    <button aria-label="Moins" onClick="{{ p.onDec }}" style="width:44px;height:44px;border:1px solid var(--color-divider);background:var(--color-bg);cursor:pointer;font-size:18px;color:var(--color-text)" style-hover="background:var(--color-neutral-300)">−</button>
+                    <button aria-label="Plus" onClick="{{ p.onInc }}" style="width:44px;height:44px;border:0;background:var(--color-accent);cursor:pointer;font-size:18px;color:var(--color-bg)" style-hover="background:var(--color-accent-600)">+</button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="padding:12px 16px;border-top:2px solid var(--color-text);display:flex;gap:8px"><input class="input" style="min-height:48px;flex:1" placeholder="Nouveau produit — {{ activeCatName }}" value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ draftKey }}"><button class="btn btn-primary" style="min-height:48px" onClick="{{ addDraft }}">Ajouter</button></div>
+        </div>
+
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:1040px;height:680px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div class="nav" style="padding:12px 24px"><span class="nav-brand">Panier</span><span style="font-size:13px"><b>{{ totalItems }}</b> produits dans la liste</span><span style="width:32px;height:32px;display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:12px;font-weight:800">M</span></div>
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:2px solid var(--color-text)">
+            <sc-for list="{{ cells }}" as="c" hint-placeholder-count="10">
+              <button onClick="{{ c.onClick }}" style="min-height:64px;padding:10px 14px;border:0;border-right:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider);background:{{ c.fill }};color:{{ c.fillInk }};font:inherit;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;cursor:pointer;text-align:left"><span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase">{{ c.name }}</span><span style="font-family:var(--font-heading);font-weight:800;font-size:22px;line-height:1">{{ c.countNum }}</span></button>
+            </sc-for>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:0">
+            <div style="overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start">
+              <sc-for list="{{ catTiles }}" as="p" hint-placeholder-count="8">
+                <div style="min-height:150px;padding:14px;border-right:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider);border-top:3px solid {{ p.bar }};display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:{{ p.bg }}">
+                  <div style="display:flex;justify-content:space-between;gap:4px"><span style="font-size:15px;font-weight:600;line-height:1.25">{{ p.name }}</span><button aria-label="Favori" onClick="{{ p.onFav }}" style="border:0;background:none;padding:0;cursor:pointer;color:{{ p.starColor }};height:20px"><svg width="14" height="14" viewBox="0 0 24 24" fill="{{ p.starFill }}" stroke="currentColor" stroke-width="2"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"></path></svg></button></div>
+                  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+                    <span style="font-family:var(--font-heading);font-weight:800;font-size:48px;line-height:0.9;color:{{ p.numInk }}">{{ p.qty }}</span>
+                    <div style="display:flex;gap:4px">
+                      <button aria-label="Moins" onClick="{{ p.onDec }}" style="width:36px;height:36px;border:1px solid var(--color-divider);background:var(--color-bg);cursor:pointer;font-size:16px;color:var(--color-text)" style-hover="background:var(--color-neutral-300)">−</button>
+                      <button aria-label="Plus" onClick="{{ p.onInc }}" style="width:36px;height:36px;border:0;background:var(--color-accent);cursor:pointer;font-size:16px;color:var(--color-bg)" style-hover="background:var(--color-accent-600)">+</button>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+              <div style="min-height:150px;padding:14px;border-right:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider);display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+                <span style="font-size:12px;color:var(--color-neutral-700)">Nouveau dans {{ activeCatName }}</span>
+                <input class="input" placeholder="Nom du produit" value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ draftKey }}">
+                <button class="btn btn-secondary" style="justify-content:space-between" onClick="{{ addDraft }}"><span>Ajouter</span><span>+</span></button>
+              </div>
+            </div>
+            <div style="border-left:2px solid var(--color-text);padding:20px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+              <h6 style="margin:0">Listes favorites</h6>
+              <sc-for list="{{ templates }}" as="t" hint-placeholder-count="2">
+                <button onClick="{{ t.onApply }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border:0;border-top:2px solid var(--color-text);background:var(--color-surface);font:inherit;color:var(--color-text);cursor:pointer;text-align:left" style-hover="background:var(--color-accent-100)"><span style="font-weight:800;font-size:15px">{{ t.name }} +</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ t.count }} produits · {{ t.preview }}</span></button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1c">
+      <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Deux côtés — Maya prepares on her phone (favorites strip, category chips, “Prévenir Leo”) or laptop; Leo’s phone opens in store mode with a live counter.</div>
+      <div style="display:flex;gap:32px;align-items:flex-start">
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:375px;height:760px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden;position:relative">
+          <div style="padding:16px 16px 12px;border-bottom:2px solid var(--color-text);display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--font-heading);font-weight:800;font-size:18px">Panier</span><span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)">Préparer · Maya</span></div>
+            <div style="font-family:var(--font-heading);font-weight:800;font-size:28px;letter-spacing:-0.02em;line-height:1.1;margin-top:6px">Courses <span style="color:var(--color-accent)">{{ totalItems }}</span></div>
+          </div>
+          <div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:8px">
+            <h6 style="margin:0;font-size:11px;color:var(--color-neutral-700)">Favoris — un geste pour ajouter</h6>
+            <div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px">
+              <sc-for list="{{ templates }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onApply }}" style="flex:none;min-height:40px;padding:0 12px;border:0;background:var(--color-accent);color:var(--color-bg);font:inherit;font-size:13px;font-weight:800;cursor:pointer" style-hover="background:var(--color-accent-600)">+ {{ t.name }}</button></sc-for>
+              <sc-for list="{{ favOff }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.onAdd }}" style="flex:none;min-height:40px;padding:0 12px;border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap" style-hover="background:var(--color-neutral-200)">★ {{ f.name }}</button></sc-for>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:0 16px 140px">
+            <sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 8px;border-bottom:2px solid var(--color-text)"><h6 style="margin:0">{{ s.name }}</h6><span style="font-size:12px;color:var(--color-neutral-700)">{{ s.count }}</span></div>
+                <sc-for list="{{ s.items }}" as="it" hint-placeholder-count="2">
+                  <div style="display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--color-divider)">
+                    <div style="flex:1;font-size:15px;min-width:0">{{ it.name }}</div>
+                    <div style="display:flex;border:1px solid var(--color-divider)">
+                      <button aria-label="Moins" onClick="{{ it.onDec }}" style="width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--color-text)" style-hover="background:var(--color-neutral-200)">−</button>
+                      <div style="width:36px;display:grid;place-items:center;font-weight:800;font-size:15px;border-left:1px solid var(--color-divider);border-right:1px solid var(--color-divider)">{{ it.qty }}</div>
+                      <button aria-label="Plus" onClick="{{ it.onInc }}" style="width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--color-accent)" style-hover="background:var(--color-accent-100)">+</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;background:var(--color-bg);border-top:2px solid var(--color-text);display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none">
+              <sc-for list="{{ cells }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.onClick }}" style="flex:none;min-height:32px;padding:0 10px;border:1px solid var(--color-divider);background:{{ c.fill }};color:{{ c.fillInk }};font:inherit;font-size:12px;cursor:pointer;white-space:nowrap">{{ c.name }}</button></sc-for>
+            </div>
+            <div style="display:flex;gap:8px">
+              <input class="input" style="min-height:48px;flex:1" placeholder="Ajouter dans {{ activeCatName }}…" value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ draftKey }}">
+              <button class="btn btn-secondary" aria-label="Ajouter" style="width:48px;height:48px;padding:0" onClick="{{ addDraft }}">+</button>
+            </div>
+            <button class="btn btn-primary btn-block" style="margin:0;min-height:48px;justify-content:space-between" onClick="{{ notify }}"><span>{{ notifyLabel }}</span><span>→</span></button>
+          </div>
+        </div>
+
+        
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:375px;height:760px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div style="background:var(--color-accent);color:var(--color-bg);padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--font-heading);font-weight:800;font-size:18px">Panier</span><span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase">Mode magasin · Leo</span></div>
+            <div style="display:flex;align-items:flex-end;gap:12px"><span style="font-family:var(--font-heading);font-weight:800;font-size:88px;line-height:0.8;letter-spacing:-0.04em">{{ remaining }}</span><span style="font-size:15px;line-height:1.2;padding-bottom:4px">produits<br>à trouver</span></div>
+            <div style="height:6px;background:var(--color-accent-300)"><div style="height:6px;background:var(--color-text);width:{{ progressPct }}"></div></div>
+            <div style="font-size:13px">{{ doneCount }} dans le panier · {{ missingCount }} introuvable</div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:0 16px 16px">
+            <sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column">
+                <h6 style="margin:0;padding:18px 0 8px;border-bottom:2px solid var(--color-text)">{{ s.name }}</h6>
+                <sc-for list="{{ s.items }}" as="it" hint-placeholder-count="2">
+                  <div style="display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--color-divider)">
+                    <button aria-label="Dans le panier" onClick="{{ it.onToggle }}" style="width:44px;height:44px;flex:none;border:2px solid var(--color-text);background:{{ it.boxBg }};color:var(--color-bg);cursor:pointer;display:grid;place-items:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="opacity:{{ it.checkOp }}"><path d="M20 6 9 17l-5-5"></path></svg></button>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+                      <span style="font-size:16px;text-decoration:{{ it.deco }};color:{{ it.ink }}">{{ it.name }}</span>
+                      <sc-if value="{{ it.missing }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:var(--color-accent-700)">Introuvable</span></sc-if>
+                    </div>
+                    <span style="font-family:var(--font-heading);font-weight:800;font-size:22px;color:{{ it.ink }}">×{{ it.qty }}</span>
+                    <button aria-label="Introuvable" onClick="{{ it.onMissing }}" style="width:36px;height:44px;border:0;background:none;cursor:pointer;color:{{ it.missInk }};padding:0;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="m5.7 5.7 12.6 12.6"></path></svg></button>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="padding:12px 16px;border-top:2px solid var(--color-text)"><button class="btn btn-secondary btn-block" style="margin:0;min-height:48px;justify-content:space-between" onClick="{{ finish }}"><span>Terminer les courses</span><span>→</span></button></div>
+        </div>
+
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:1040px;height:680px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div class="nav" style="padding:12px 24px"><span class="nav-brand">Panier</span><span style="font-size:13px;color:var(--color-neutral-700)">Connectée : Maya</span><span style="width:32px;height:32px;display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:12px;font-weight:800">M</span></div>
+          <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0">
+            <div style="overflow-y:auto;padding:20px 28px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:12px">
+                <div style="font-family:var(--font-heading);font-weight:800;font-size:32px;letter-spacing:-0.02em;line-height:1.1">À acheter</div>
+                <div style="display:flex;gap:8px"><input class="input" style="width:220px;min-height:40px" placeholder="Ajouter dans {{ activeCatName }}…" value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ draftKey }}"><button class="btn btn-primary" style="min-height:40px" onClick="{{ addDraft }}">Ajouter</button></div>
+              </div>
+              <table class="table">
+                <thead><tr><th>Produit</th><th>Rayon</th><th style="width:130px">Quantité</th><th style="width:110px">Statut</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+                    <tr>
+                      <td style="text-decoration:{{ r.deco }};color:{{ r.ink }}">{{ r.name }}</td>
+                      <td style="color:var(--color-neutral-700);font-size:13px">{{ r.cat }}</td>
+                      <td><div style="display:inline-flex;border:1px solid var(--color-divider)"><button aria-label="Moins" onClick="{{ r.onDec }}" style="width:30px;height:30px;border:0;background:none;cursor:pointer;color:var(--color-text)" style-hover="background:var(--color-neutral-300)">−</button><span style="width:30px;display:grid;place-items:center;font-weight:800;border-left:1px solid var(--color-divider);border-right:1px solid var(--color-divider)">{{ r.qty }}</span><button aria-label="Plus" onClick="{{ r.onInc }}" style="width:30px;height:30px;border:0;background:none;cursor:pointer;color:var(--color-accent)" style-hover="background:var(--color-accent-100)">+</button></div></td>
+                      <td><span class="{{ r.tagClass }}">{{ r.status }}</span></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div style="border-left:2px solid var(--color-text);display:flex;flex-direction:column;min-height:0">
+              <div style="background:var(--color-accent);color:var(--color-bg);padding:20px;display:flex;flex-direction:column;gap:10px">
+                <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase">Leo au magasin · en direct</span>
+                <div style="display:flex;align-items:flex-end;gap:10px"><span style="font-family:var(--font-heading);font-weight:800;font-size:64px;line-height:0.8">{{ doneCount }}/{{ totalItems }}</span><span style="font-size:13px;padding-bottom:2px">dans le panier</span></div>
+                <div style="height:6px;background:var(--color-accent-300)"><div style="height:6px;background:var(--color-text);width:{{ progressPct }}"></div></div>
+              </div>
+              <div style="padding:20px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+                <h6 style="margin:0">Introuvable</h6>
+                <sc-for list="{{ missingList }}" as="m" hint-placeholder-count="1">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-divider);font-size:14px"><span>{{ m.name }}</span><span class="tag tag-accent">×{{ m.qty }}</span></div>
+                </sc-for>
+                <sc-if value="{{ noMissing }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:var(--color-neutral-700)">Rien pour l’instant.</div></sc-if>
+                <div style="height:2px;background:var(--color-divider);margin-top:8px"></div>
+                <h6 style="margin:0">Listes favorites</h6>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ templates }}" as="t" hint-placeholder-count="2">
+                    <button class="btn btn-secondary" style="min-height:36px" onClick="{{ t.onApply }}">+ {{ t.name }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1s">
+      <div class="dv-olabel"><a class="dv-oid" href="#1s">1s</a>Connexion — shared by every option. Microsoft Entra ID; non-household accounts get a refusal screen.</div>
+      <div style="display:flex;gap:32px;align-items:flex-start">
+        <div style="color-scheme:dark;--color-bg:#121c22;--color-surface:#1c2a32;--color-text:#eef5f7;--color-accent:#2bb3c9;--color-divider:color-mix(in srgb, #eef5f7 30%, transparent);--color-neutral-100:#1c2a32;--color-neutral-200:#2e3e47;--color-neutral-300:#485a64;--color-neutral-400:#667882;--color-neutral-500:#8798a1;--color-neutral-600:#a8b7be;--color-neutral-700:#c7d3d8;--color-neutral-800:#e0e8eb;--color-neutral-900:#eef5f7;--color-accent-100:#0a2e36;--color-accent-200:#0b4855;--color-accent-300:#0d6576;--color-accent-400:#138597;--color-accent-500:#2bb3c9;--color-accent-600:#6fd0de;--color-accent-700:#a8e3ec;--color-accent-800:#d3f2f6;--color-accent-900:#ecfafc;color:var(--color-text);font-family:var(--font-body);width:375px;height:760px;background:var(--color-bg);border:2px solid var(--color-text);display:flex;flex-direction:column;overflow:hidden">
+          <div style="flex:1;background:var(--color-accent);color:var(--color-bg);padding:24px 20px;display:flex;flex-direction:column;justify-content:space-between">
+            <span style="font-family:var(--font-heading);font-weight:800;font-size:18px">Panier</span>
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div style="font-family:var(--font-heading);font-weight:800;font-size:52px;line-height:0.92;letter-spacing:-0.03em">Une liste.<br>Deux personnes.<br>Rien d’oublié.</div>
+              <div style="height:2px;width:96px;background:var(--color-bg)"></div>
+            </div>
+          </div>
+          <div style="padding:24px 20px;display:flex;flex-direction:column;gap:12px">
+            <sc-if value="{{ authDenied }}" hint-placeholder-val="{{ false }}">
+              <div style="border-top:2px solid var(--color-accent);padding-top:8px;font-size:13px;color:var(--color-accent-700)">Ce compte n’a pas accès à cette liste. Demandez à Maya de vous inviter.</div>
+            </sc-if>
+            <sc-if value="{{ authOk }}" hint-placeholder-val="{{ false }}">
+              <div style="border-top:2px solid var(--color-text);padding-top:8px;font-size:13px">Connecté en tant que Leo — ouverture de la liste…</div>
+            </sc-if>
+            <button class="btn btn-secondary btn-block" style="margin:0;min-height:52px;gap:12px;background:var(--color-surface)" onClick="{{ signIn }}">
+              <span style="display:grid;grid-template-columns:8px 8px;gap:2px"><span style="width:8px;height:8px;background:var(--color-text)"></span><span style="width:8px;height:8px;background:var(--color-text)"></span><span style="width:8px;height:8px;background:var(--color-text)"></span><span style="width:8px;height:8px;background:var(--color-text)"></span></span>
+              <span>{{ signInLabel }}</span>
+            </button>
+            <div style="font-size:12px;color:var(--color-neutral-700)">Compte Microsoft personnel ou professionnel. Seuls Maya et Leo ont accès.</div>
+            <button class="btn btn-ghost" style="align-self:flex-start;font-size:12px" onClick="{{ tryDenied }}">Voir l’écran « accès refusé »</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: “build the full prototype from <a class="dv-oid" href="#1a">1a</a> with the store mode of <a class="dv-oid" href="#1c">1c</a>” · “<a class="dv-oid" href="#1b">1b</a> but with photos on tiles” · “add a history of past shops”</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  INV = {'Pâtes':[3,2],'Riz basmati':[2,1],'Huile d’olive':[1,1],'Café moulu':[0,1],'Eau gazeuse':[4,6],'Liquide vaisselle':[1,1],'Lessive':[1,1],'Éponges':[3,2],'Dentifrice':[1,1],'Gel douche':[2,1],'Papier toilette':[4,6],'Lait demi-écrémé':[1,2],'Beurre doux':[0,1],'Croquettes chat':[1,1],'Litière':[2,1],'Paracétamol':[1,1],'Pansements':[0,1]};
+  PROMOS = [['Pâtes','Pâtes Barilla 500 g','-34%','0,99 €','1,49 €','2 déc.'],['Café moulu','Café moulu Arabica 250 g','2+1','3,20 €','4,80 €','4 déc.'],['Lessive','Lessive liquide 40 lavages','-40%','7,19 €','11,99 €','1 déc.'],['Eau gazeuse','Eau gazeuse 6×1 L','-25%','2,70 €','3,60 €','3 déc.'],['Papier toilette','Papier toilette ×12','-30%','4,19 €','5,99 €','6 déc.'],['Bière blonde','Bière blonde 12×25 cl','2e à -50%','8,90 €','11,90 €','5 déc.'],['Comté','Comté 12 mois 250 g','-20%','4,39 €','5,49 €','2 déc.'],['Beurre doux','Beurre doux 250 g','-25%','1,94 €','2,59 €','30 nov.'],[null,'Chocolat noir 70 % 100 g','-30%','1,25 €','1,79 €','4 déc.'],[null,'Lingettes désinfectantes','2+1','2,99 €','4,49 €','6 déc.'],[null,'Jambon blanc ×4','-25%','2,99 €','3,99 €','3 déc.'],['Croquettes chat','Croquettes chat 2 kg','-15%','10,19 €','11,99 €','8 déc.']];
+  parse = () => { if(this.state.parseP>=0) return; this.setState({parseP:0}); const t=setInterval(()=>{ this.setState(s=>{ const p=s.parseP+20; if(p>=100){ clearInterval(t); return {parseP:-1, store: s.storeUrl.trim()||'https://www.monmagasin.fr/promotions'}; } return {parseP:p}; }); },180); };
+  CATS = [['food','Alimentation'],['drinks','Boissons'],['clean','Entretien'],['hyg','Hygiène'],['fruit','Fruits & légumes'],['meat','Viandes & poissons'],['dairy','Crèmerie'],['bakery','Boulangerie'],['pets','Animaux'],['pharma','Pharmacie']];
+  state = {
+    active: 'fruit', draft: '', auth: null,
+    items: [
+      ['Pâtes','food',2,1],['Riz basmati','food',0,0],['Huile d’olive','food',1,0],['Café moulu','food',0,1],
+      ['Eau gazeuse','drinks',6,1],['Bière blonde','drinks',0,0],['Jus d’orange','drinks',2,0],['Vin rouge','drinks',0,1],
+      ['Liquide vaisselle','clean',1,0],['Lessive','clean',0,1],['Éponges','clean',0,0],
+      ['Dentifrice','hyg',1,0],['Gel douche','hyg',0,1],['Papier toilette','hyg',0,1],
+      ['Tomates','fruit',6,1],['Bananes','fruit',5,0],['Pommes','fruit',0,1],['Salade','fruit',1,0],['Oignons','fruit',0,0],['Avocats','fruit',0,0],
+      ['Poulet fermier','meat',1,0],['Saumon','meat',0,0],
+      ['Lait demi-écrémé','dairy',2,1],['Yaourts nature','dairy',0,1],['Beurre doux','dairy',1,0],['Comté','dairy',0,0],
+      ['Baguette','bakery',2,1],['Croissants','bakery',0,0],
+      ['Croquettes chat','pets',1,0],['Litière','pets',0,0],
+      ['Paracétamol','pharma',0,0],['Pansements','pharma',0,0]
+    ].map(([name,cat,qty,fav],i)=>{ const v=this.INV[name]; return {id:i,name,cat,qty,fav:!!fav,done:false,missing:false,tracked:!!v,stock:v?v[0]:0,min:v?v[1]:0}; }),
+    rev: 0, storeUrl: '', store: null, parseP: -1, pf: 'all'
+  };
+  TEMPLATES = [['Semaine',['Pâtes','Lait demi-écrémé','Baguette','Bananes','Yaourts nature','Café moulu']],['Apéro',['Bière blonde','Vin rouge','Comté','Baguette']],['Ménage',['Lessive','Éponges','Liquide vaisselle','Papier toilette']]];
+  upd(id, fn){ this.setState(s=>({items:s.items.map(it=>it.id===id?{...it,...fn(it)}:it)})); }
+  addDraft = () => {
+    const n = this.state.draft.trim(); if(!n) return;
+    this.setState(s=>{ const ex = s.items.find(i=>i.name.toLowerCase()===n.toLowerCase());
+      if (ex) return {draft:'',items:s.items.map(i=>i===ex?{...i,qty:i.qty+1}:i)};
+      return {draft:'',items:[...s.items,{id:Date.now(),name:n,cat:s.active,qty:1,fav:false,done:false,missing:false}]}; });
+  };
+  renderVals() {
+    const s = this.state, catName = Object.fromEntries(this.CATS);
+    const ring = (it) => ({
+      ...it,
+      onInc: () => this.upd(it.id, i=>({qty:i.qty+1})),
+      onDec: () => this.upd(it.id, i=>({qty:Math.max(0,i.qty-1), done: i.qty-1>0 && i.done})),
+      onFav: () => this.upd(it.id, i=>({fav:!i.fav})),
+      onToggle: () => this.upd(it.id, i=>({done:!i.done, missing:false})),
+      onMissing: () => this.upd(it.id, i=>({missing:!i.missing, done:false})),
+      starFill: it.fav ? 'currentColor' : 'none',
+      starColor: it.fav ? 'var(--color-accent)' : 'var(--color-neutral-500)',
+      deco: it.done || it.missing ? 'line-through' : 'none',
+      ink: it.done || it.missing ? 'var(--color-neutral-600)' : 'var(--color-text)',
+      boxBg: it.done ? 'var(--color-text)' : 'transparent', checkOp: it.done ? 1 : 0,
+      missInk: it.missing ? 'var(--color-accent)' : 'var(--color-neutral-500)',
+    });
+    const inList = s.items.filter(i=>i.qty>0);
+    const inv = (it) => { const low = it.stock < it.min || it.stock===0, need = Math.max(1, it.min*2 - it.stock), r = ring(it);
+      return {...r, cat: catName[it.cat], need, onList: it.qty>0, canRestock: low && it.qty===0, low,
+        status: it.stock===0 ? 'Épuisé' : low ? 'Bas — minimum '+it.min : 'OK',
+        statusInk: low ? 'var(--color-accent)' : 'var(--color-neutral-600)',
+        barPct: Math.min(100, Math.round(100*it.stock/Math.max(1,it.min*2)))+'%', barColor: low?'var(--color-accent)':'var(--color-neutral-600)',
+        onStockInc: ()=>this.upd(it.id,i=>({stock:i.stock+1})), onStockDec: ()=>this.upd(it.id,i=>({stock:Math.max(0,i.stock-1)})),
+        onMinInc: ()=>this.upd(it.id,i=>({min:i.min+1})), onMinDec: ()=>this.upd(it.id,i=>({min:Math.max(0,i.min-1)})),
+        onRestock: ()=>this.upd(it.id,()=>({qty:need})) }; };
+    const tracked = s.items.filter(i=>i.tracked), invAll = tracked.map(inv);
+    const invSections = this.CATS.map(([id,name])=>({name, items: invAll.filter(x=>x.cat===name)})).filter(x=>x.items.length);
+    const lowItems = invAll.filter(x=>x.low);
+    const ri = Math.min(s.rev, tracked.length), cur = tracked[ri];
+    const go = (d)=>this.setState(st=>({rev: Math.max(0, Math.min(tracked.length, st.rev+d))}));
+    const revChoices = [0,1,2,3,4,5].map(n=>({label: n===5?'5+':String(n), bg: cur&&cur.stock===n?'var(--color-text)':'transparent', ink: cur&&cur.stock===n?'var(--color-bg)':'var(--color-text)',
+      onPick: ()=>{ if(!cur) return; this.setState(st=>({rev: st.rev+1, items: st.items.map(i=>i.id===cur.id?{...i,stock:n}:i)})); }}));
+    const sections = this.CATS.map(([id,name])=>{ const its = inList.filter(i=>i.cat===id).map(ring); return {name, count: its.length, items: its}; }).filter(x=>x.items.length);
+    const cells = this.CATS.map(([id,name])=>{ const n = inList.filter(i=>i.cat===id).length, on = id===s.active;
+      return {name, countNum:n, countLabel: n||'', onClick:()=>this.setState({active:id}),
+        bar: on?'var(--color-accent)':'transparent', tint: on?'var(--color-neutral-200)':'transparent',
+        fill: on?'var(--color-text)':'transparent', fillInk: on?'var(--color-bg)':'var(--color-text)'}; });
+    const catTiles = s.items.filter(i=>i.cat===s.active).map(it=>({...ring(it),
+      bar: it.qty>0?'var(--color-accent)':'transparent', bg: it.qty>0?'var(--color-surface)':'transparent',
+      numInk: it.qty>0?'var(--color-text)':'var(--color-neutral-400)'}));
+    const templates = this.TEMPLATES.map(([name,list])=>({name, count:list.length, preview:list.slice(0,3).join(', ')+'…',
+      onApply:()=>this.setState(st=>({items:st.items.map(i=>list.includes(i.name)?{...i,qty:Math.max(i.qty,1)}:i)}))}));
+    const favOff = s.items.filter(i=>i.fav && i.qty===0).map(i=>({name:i.name,onAdd:()=>this.upd(i.id,()=>({qty:1}))}));
+    const done = inList.filter(i=>i.done).length, missing = inList.filter(i=>i.missing);
+    const rows = inList.map(it=>({...ring(it), cat: catName[it.cat],
+      status: it.done?'Dans le panier':it.missing?'Introuvable':'À acheter',
+      tagClass: it.done?'tag tag-neutral':it.missing?'tag tag-accent':'tag tag-outline'}));
+    return {
+      ...(()=>{ const byName = Object.fromEntries(s.items.map(i=>[i.name,i]));
+        const eur = v=>parseFloat(v.replace(',','.').replace(' €',''));
+        const all = this.PROMOS.map(([link,name,deal,price,old,until],k)=>{ const it = link&&byName[link]; const low = it&&it.tracked&&(it.stock<it.min||it.stock===0);
+          const why = !it ? '' : it.qty>0 ? 'Sur la liste' : low ? 'Stock bas' : it.fav ? 'Favori' : '';
+          const rank = !it?3 : it.qty>0?0 : low?1 : it.fav?2 : 3, on = it && it.qty>0;
+          return {name,deal,price,old,until,why,hasWhy:!!why,rank,match:rank<3,cat:it?it.cat:'other',save:eur(old)-eur(price),
+            bar: rank<3?'var(--color-accent)':'transparent', btnLabel: on?'✓ ×'+it.qty:'+ Liste',
+            btnBg: on?'var(--color-text)':'transparent', btnInk: on?'var(--color-bg)':'var(--color-accent)', btnBorder: on?'var(--color-text)':'var(--color-accent)',
+            onAdd: ()=>{ if(it){ this.upd(it.id,i=>({qty:i.qty+1})); } else { this.setState(st=>({items:[...st.items,{id:Date.now()+k,name:name,cat:'food',qty:1,fav:false,done:false,missing:false,tracked:false,stock:0,min:0}]})); this.PROMOS[k][0]=name; } }}; }).sort((a,b)=>a.rank-b.rank);
+        const F=[['all','Toutes'],['mine','Pour vous'],['low','Stock bas'],['fav','Favoris']];
+        const shown = all.filter(p=> s.pf==='all' || (s.pf==='mine'&&p.match) || (s.pf==='low'&&p.why==='Stock bas') || (s.pf==='fav'&&p.why==='Favori'));
+        const matches = all.filter(p=>p.match), host = (s.store||'').replace(/^https?:\/\//,'').split('/')[0];
+        return { promos: shown, promoCount: all.length, matchCount: matches.length,
+          savings: matches.reduce((a,p)=>a+p.save,0).toFixed(2).replace('.',',')+' €',
+          promoFilters: F.map(([id,label])=>({label, onClick:()=>this.setState({pf:id}), bg: s.pf===id?'var(--color-text)':'transparent', ink: s.pf===id?'var(--color-bg)':'var(--color-text)'})),
+          storeSetup: !s.store, storeReady: !!s.store, storeHost: host || 'monmagasin.fr',
+          storeLine: s.store ? host+' · '+matches.length+' pour vous' : 'Aucun magasin configuré',
+          storeUrl: s.storeUrl, setStoreUrl: e=>this.setState({storeUrl:e.target.value}), parse: this.parse,
+          parsing: s.parseP>=0, parsePct: Math.max(0,s.parseP)+'%', resetStore: ()=>this.setState({store:null}) }; })(),
+      invSections, invRows: invAll, lowCount: lowItems.length, hasLow: lowItems.length>0, noLow: lowItems.length===0,
+      lowList: lowItems.map(x=>({name:x.name, need: x.need})),
+      restockAll: ()=>this.setState(st=>({items: st.items.map(i=>{ const x=lowItems.find(l=>l.id===i.id); return x && i.qty===0 ? {...i, qty:x.need} : i; })})),
+      revActive: ri < tracked.length, revDone: ri >= tracked.length, rev: cur ? {name:cur.name, cat:catName[cur.cat], min:cur.min} : {},
+      revPos: Math.min(ri+1, tracked.length)+' / '+tracked.length, revPct: Math.round(100*ri/Math.max(1,tracked.length))+'%', revChoices,
+      revSkip: ()=>go(1), revBack: ()=>go(-1), revRestart: ()=>this.setState({rev:0}),
+      sections, cells, catTiles, templates, favOff, noFavOff: favOff.length===0, rows,
+      totalItems: inList.length, totalLabel: inList.length+' produits',
+      activeCatName: catName[s.active], draft: s.draft,
+      setDraft: e=>this.setState({draft:e.target.value}), draftKey: e=>{ if(e.key==='Enter') this.addDraft(); }, addDraft: this.addDraft,
+      remaining: inList.length-done-missing.length, doneCount: done, missingCount: missing.length,
+      progressPct: inList.length? Math.round(100*(done+missing.length)/inList.length)+'%' : '0%',
+      missingList: missing.map(i=>({name:i.name,qty:i.qty})), noMissing: missing.length===0,
+      finish: ()=>this.setState(st=>({items:st.items.map(i=>i.done?{...i,stock:i.stock+i.qty,tracked:true,min:i.tracked?i.min:1,qty:0,done:false}:i)})),
+      authDenied: s.auth==='denied', authOk: s.auth==='ok',
+      signInLabel: s.auth==='busy'?'Redirection vers Microsoft…':'Se connecter avec Microsoft',
+      signIn: ()=>{ this.setState({auth:'busy'}); setTimeout(()=>this.setState({auth:'ok'}),900); },
+      tryDenied: ()=>this.setState({auth:'denied'}),
+      notifyLabel: s.notified ? 'Leo a été prévenu ✓' : 'Prévenir Leo — liste prête',
+      notify: ()=>this.setState({notified:true}),
+    };
+  }
+}
+</script>
+</body>
+</html>

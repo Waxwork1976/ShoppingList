@@ -185,18 +185,18 @@
       "order": 3
     },
     {
-      "id": "p-eau-gazeuse",
-      "name": "Eau gazeuse",
+      "id": "p-riz-parfume",
+      "name": "Riz parfumé",
       "translations": {
-        "en": "Sparkling water"
+        "en": "Jasmine rice"
       },
-      "categoryId": "drinks",
+      "categoryId": "food",
       "unitId": "u-piece",
       "defaultQuantity": 1,
-      "starred": true,
-      "tracked": true,
-      "stock": 4,
-      "min": 6,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
       "order": 4
     },
     {
@@ -470,25 +470,10 @@
       "order": 22
     },
     {
-      "id": "p-yaourts-nature",
-      "name": "Yaourts nature",
+      "id": "p-beurre-de-table",
+      "name": "Beurre de table",
       "translations": {
-        "en": "Plain yogurts"
-      },
-      "categoryId": "dairy",
-      "unitId": "u-piece",
-      "defaultQuantity": 1,
-      "starred": true,
-      "tracked": false,
-      "stock": 0,
-      "min": 0,
-      "order": 23
-    },
-    {
-      "id": "p-beurre-doux",
-      "name": "Beurre doux",
-      "translations": {
-        "en": "Unsalted butter"
+        "en": "Table butter"
       },
       "categoryId": "dairy",
       "unitId": "u-piece",
@@ -497,13 +482,28 @@
       "tracked": true,
       "stock": 0,
       "min": 1,
+      "order": 23
+    },
+    {
+      "id": "p-beurre-de-cuisine",
+      "name": "Beurre de cuisine",
+      "translations": {
+        "en": "Cooking butter"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
       "order": 24
     },
     {
-      "id": "p-comte",
-      "name": "Comté",
+      "id": "p-gruyere",
+      "name": "Gruyère",
       "translations": {
-        "en": "Comté cheese"
+        "en": "Gruyère cheese"
       },
       "categoryId": "dairy",
       "unitId": "u-piece",
@@ -515,10 +515,115 @@
       "order": 25
     },
     {
-      "id": "p-baguette",
-      "name": "Baguette",
+      "id": "p-emmenthal",
+      "name": "Emmenthal",
       "translations": {
-        "en": "Baguette"
+        "en": "Emmental cheese"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 26
+    },
+    {
+      "id": "p-creme",
+      "name": "Crème",
+      "translations": {
+        "en": "Cream"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 27
+    },
+    {
+      "id": "p-chevre-frais",
+      "name": "Chèvre frais",
+      "translations": {
+        "en": "Fresh goat cheese"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 28
+    },
+    {
+      "id": "p-yoghurt",
+      "name": "Yoghurt",
+      "translations": {
+        "en": "Yogurt"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 29
+    },
+    {
+      "id": "p-desserts",
+      "name": "Desserts",
+      "translations": {
+        "en": "Desserts"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 30
+    },
+    {
+      "id": "p-mozzarella",
+      "name": "Mozzarella",
+      "translations": {
+        "en": "Mozzarella"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 31
+    },
+    {
+      "id": "p-feta",
+      "name": "Feta",
+      "translations": {
+        "en": "Feta"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 32
+    },
+    {
+      "id": "p-pain",
+      "name": "Pain",
+      "translations": {
+        "en": "Bread"
       },
       "categoryId": "bakery",
       "unitId": "u-piece",
@@ -527,7 +632,7 @@
       "tracked": false,
       "stock": 0,
       "min": 0,
-      "order": 26
+      "order": 33
     },
     {
       "id": "p-croissants",
@@ -542,7 +647,7 @@
       "tracked": false,
       "stock": 0,
       "min": 0,
-      "order": 27
+      "order": 34
     },
     {
       "id": "p-croquettes-chat",
@@ -557,7 +662,7 @@
       "tracked": true,
       "stock": 1,
       "min": 1,
-      "order": 28
+      "order": 35
     },
     {
       "id": "p-litiere",
@@ -572,7 +677,52 @@
       "tracked": true,
       "stock": 2,
       "min": 1,
-      "order": 29
+      "order": 36
+    },
+    {
+      "id": "p-croquettes-chien",
+      "name": "Croquettes chien",
+      "translations": {
+        "en": "Dog food"
+      },
+      "categoryId": "pets",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 37
+    },
+    {
+      "id": "p-pommes-cochons",
+      "name": "Pommes cochonous",
+      "translations": {
+        "en": "Apples for the pigs"
+      },
+      "categoryId": "pets",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 38
+    },
+    {
+      "id": "p-carottes-cochons",
+      "name": "Carottes cochonous",
+      "translations": {
+        "en": "Carrots for the pigs"
+      },
+      "categoryId": "pets",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 39
     },
     {
       "id": "p-paracetamol",
@@ -587,7 +737,7 @@
       "tracked": true,
       "stock": 1,
       "min": 1,
-      "order": 30
+      "order": 40
     },
     {
       "id": "p-pansements",
@@ -602,7 +752,7 @@
       "tracked": true,
       "stock": 0,
       "min": 1,
-      "order": 31
+      "order": 41
     }
   ],
   "templates": [
@@ -620,7 +770,7 @@
           "quantity": 1
         },
         {
-          "productId": "p-baguette",
+          "productId": "p-pain",
           "quantity": 1
         },
         {
@@ -628,7 +778,7 @@
           "quantity": 1
         },
         {
-          "productId": "p-yaourts-nature",
+          "productId": "p-yoghurt",
           "quantity": 1
         },
         {
@@ -651,11 +801,11 @@
           "quantity": 1
         },
         {
-          "productId": "p-comte",
+          "productId": "p-gruyere",
           "quantity": 1
         },
         {
-          "productId": "p-baguette",
+          "productId": "p-pain",
           "quantity": 1
         }
       ]

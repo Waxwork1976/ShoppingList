@@ -35,7 +35,8 @@
     "opening": "Connecté en tant que {name} — ouverture de la liste…",
     "denied": "Ce compte ({email}) n’a pas accès à cette liste. Demandez à un membre du foyer de vous inviter.",
     "hint": "Compte Microsoft personnel ou professionnel. Seuls les membres du foyer ont accès.",
-    "hintNames": "Compte Microsoft personnel ou professionnel. Seuls {names} ont accès."
+    "hintNames": "Compte Microsoft personnel ou professionnel. Seuls {names} ont accès.",
+    "failed": "La connexion a échoué : {error}"
   },
   "list": {
     "title": "Courses",

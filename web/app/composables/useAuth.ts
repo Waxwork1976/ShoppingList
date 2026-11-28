@@ -50,6 +50,7 @@ export function useAuth() {
       account.value = active
     }
     catch (e) {
+      console.error('Sign-in initialisation failed', e)
       error.value = e instanceof Error ? e.message : String(e)
     }
     finally {

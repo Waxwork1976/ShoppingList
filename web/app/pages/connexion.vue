@@ -6,6 +6,9 @@ const { t } = useI18n()
 const p = usePanier()
 const busy = ref(false)
 const checking = ref(false)
+const loadError = ref<string | null>(null)
+// A sign-in or API failure must be visible, otherwise the page just looks like it reloaded.
+const failure = computed(() => auth.error.value ?? loadError.value)
 
 const names = computed(() => (p.settings.value?.household ?? []).map(m => m.name).filter(Boolean))
 
@@ -16,13 +19,18 @@ async function check() {
     await p.load(true)
     await navigateTo('/')
   }
-  catch { /* denied or network: the page shows it */ }
+  catch (e) {
+    console.error('Loading the list after sign-in failed', e)
+    if (!api.denied.value) loadError.value = e instanceof Error ? e.message : String(e)
+  }
   finally { checking.value = false }
 }
 
 async function signIn() {
   busy.value = true
   api.denied.value = false
+  auth.error.value = null
+  loadError.value = null
   await auth.signIn()
 }
 
@@ -48,6 +56,7 @@ onMounted(check)
         {{ t('login.denied', { email: auth.account.value?.username }) }}
       </div>
       <div v-else-if="checking" class="msg">{{ t('login.opening', { name: auth.account.value?.name }) }}</div>
+      <div v-else-if="failure" class="msg denied" role="alert">{{ t('login.failed', { error: failure }) }}</div>
 
       <button v-if="api.denied.value" class="btn btn-secondary btn-block signin" @click="switchAccount">
         <span>{{ t('login.otherAccount') }}</span><span>→</span>

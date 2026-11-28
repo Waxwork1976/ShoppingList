@@ -35,7 +35,8 @@
     "opening": "Signed in as {name} — opening the list…",
     "denied": "This account ({email}) has no access to this list. Ask a household member to invite you.",
     "hint": "Personal or work Microsoft account. Only household members have access.",
-    "hintNames": "Personal or work Microsoft account. Only {names} have access."
+    "hintNames": "Personal or work Microsoft account. Only {names} have access.",
+    "failed": "Sign-in failed: {error}"
   },
   "list": {
     "title": "Groceries",

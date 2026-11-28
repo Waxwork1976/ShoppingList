@@ -1,0 +1,687 @@
+{
+  "categories": [
+    {
+      "id": "food",
+      "name": "Alimentation",
+      "translations": {
+        "en": "Food"
+      },
+      "order": 0
+    },
+    {
+      "id": "drinks",
+      "name": "Boissons",
+      "translations": {
+        "en": "Drinks"
+      },
+      "order": 1
+    },
+    {
+      "id": "clean",
+      "name": "Entretien",
+      "translations": {
+        "en": "Cleaning"
+      },
+      "order": 2
+    },
+    {
+      "id": "hyg",
+      "name": "Hygiène",
+      "translations": {
+        "en": "Hygiene"
+      },
+      "order": 3
+    },
+    {
+      "id": "fruit",
+      "name": "Fruits & légumes",
+      "translations": {
+        "en": "Fruit & vegetables"
+      },
+      "order": 4
+    },
+    {
+      "id": "meat",
+      "name": "Viandes & poissons",
+      "translations": {
+        "en": "Meat & fish"
+      },
+      "order": 5
+    },
+    {
+      "id": "dairy",
+      "name": "Crèmerie",
+      "translations": {
+        "en": "Dairy"
+      },
+      "order": 6
+    },
+    {
+      "id": "bakery",
+      "name": "Boulangerie",
+      "translations": {
+        "en": "Bakery"
+      },
+      "order": 7
+    },
+    {
+      "id": "pets",
+      "name": "Animaux",
+      "translations": {
+        "en": "Pets"
+      },
+      "order": 8
+    },
+    {
+      "id": "pharma",
+      "name": "Pharmacie",
+      "translations": {
+        "en": "Pharmacy"
+      },
+      "order": 9
+    }
+  ],
+  "units": [
+    {
+      "id": "u-piece",
+      "name": "pièce",
+      "translations": {
+        "en": "piece"
+      },
+      "abbreviation": "×",
+      "step": 1,
+      "order": 0
+    },
+    {
+      "id": "u-kg",
+      "name": "kilogramme",
+      "translations": {
+        "en": "kilogram"
+      },
+      "abbreviation": "kg",
+      "step": 0.5,
+      "order": 1
+    },
+    {
+      "id": "u-l",
+      "name": "litre",
+      "translations": {
+        "en": "litre"
+      },
+      "abbreviation": "L",
+      "step": 1,
+      "order": 2
+    },
+    {
+      "id": "u-pack",
+      "name": "paquet",
+      "translations": {
+        "en": "pack"
+      },
+      "abbreviation": "paq.",
+      "step": 1,
+      "order": 3
+    }
+  ],
+  "products": [
+    {
+      "id": "p-pates",
+      "name": "Pâtes",
+      "translations": {
+        "en": "Pasta"
+      },
+      "categoryId": "food",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": true,
+      "stock": 3,
+      "min": 2,
+      "order": 0
+    },
+    {
+      "id": "p-riz-basmati",
+      "name": "Riz basmati",
+      "translations": {
+        "en": "Basmati rice"
+      },
+      "categoryId": "food",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 2,
+      "min": 1,
+      "order": 1
+    },
+    {
+      "id": "p-huile-d-olive",
+      "name": "Huile d’olive",
+      "translations": {
+        "en": "Olive oil"
+      },
+      "categoryId": "food",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 1,
+      "min": 1,
+      "order": 2
+    },
+    {
+      "id": "p-cafe-moulu",
+      "name": "Café moulu",
+      "translations": {
+        "en": "Ground coffee"
+      },
+      "categoryId": "food",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": true,
+      "stock": 0,
+      "min": 1,
+      "order": 3
+    },
+    {
+      "id": "p-eau-gazeuse",
+      "name": "Eau gazeuse",
+      "translations": {
+        "en": "Sparkling water"
+      },
+      "categoryId": "drinks",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": true,
+      "stock": 4,
+      "min": 6,
+      "order": 4
+    },
+    {
+      "id": "p-biere-blonde",
+      "name": "Bière blonde",
+      "translations": {
+        "en": "Lager"
+      },
+      "categoryId": "drinks",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 5
+    },
+    {
+      "id": "p-jus-d-orange",
+      "name": "Jus d’orange",
+      "translations": {
+        "en": "Orange juice"
+      },
+      "categoryId": "drinks",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 6
+    },
+    {
+      "id": "p-vin-rouge",
+      "name": "Vin rouge",
+      "translations": {
+        "en": "Red wine"
+      },
+      "categoryId": "drinks",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 7
+    },
+    {
+      "id": "p-liquide-vaisselle",
+      "name": "Liquide vaisselle",
+      "translations": {
+        "en": "Dish soap"
+      },
+      "categoryId": "clean",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 1,
+      "min": 1,
+      "order": 8
+    },
+    {
+      "id": "p-lessive",
+      "name": "Lessive",
+      "translations": {
+        "en": "Laundry detergent"
+      },
+      "categoryId": "clean",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": true,
+      "stock": 1,
+      "min": 1,
+      "order": 9
+    },
+    {
+      "id": "p-eponges",
+      "name": "Éponges",
+      "translations": {
+        "en": "Sponges"
+      },
+      "categoryId": "clean",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 3,
+      "min": 2,
+      "order": 10
+    },
+    {
+      "id": "p-dentifrice",
+      "name": "Dentifrice",
+      "translations": {
+        "en": "Toothpaste"
+      },
+      "categoryId": "hyg",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 1,
+      "min": 1,
+      "order": 11
+    },
+    {
+      "id": "p-gel-douche",
+      "name": "Gel douche",
+      "translations": {
+        "en": "Shower gel"
+      },
+      "categoryId": "hyg",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": true,
+      "stock": 2,
+      "min": 1,
+      "order": 12
+    },
+    {
+      "id": "p-papier-toilette",
+      "name": "Papier toilette",
+      "translations": {
+        "en": "Toilet paper"
+      },
+      "categoryId": "hyg",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": true,
+      "stock": 4,
+      "min": 6,
+      "order": 13
+    },
+    {
+      "id": "p-tomates",
+      "name": "Tomates",
+      "translations": {
+        "en": "Tomatoes"
+      },
+      "categoryId": "fruit",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 14
+    },
+    {
+      "id": "p-bananes",
+      "name": "Bananes",
+      "translations": {
+        "en": "Bananas"
+      },
+      "categoryId": "fruit",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 15
+    },
+    {
+      "id": "p-pommes",
+      "name": "Pommes",
+      "translations": {
+        "en": "Apples"
+      },
+      "categoryId": "fruit",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 16
+    },
+    {
+      "id": "p-salade",
+      "name": "Salade",
+      "translations": {
+        "en": "Lettuce"
+      },
+      "categoryId": "fruit",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 17
+    },
+    {
+      "id": "p-oignons",
+      "name": "Oignons",
+      "translations": {
+        "en": "Onions"
+      },
+      "categoryId": "fruit",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 18
+    },
+    {
+      "id": "p-avocats",
+      "name": "Avocats",
+      "translations": {
+        "en": "Avocados"
+      },
+      "categoryId": "fruit",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 19
+    },
+    {
+      "id": "p-poulet-fermier",
+      "name": "Poulet fermier",
+      "translations": {
+        "en": "Free-range chicken"
+      },
+      "categoryId": "meat",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 20
+    },
+    {
+      "id": "p-saumon",
+      "name": "Saumon",
+      "translations": {
+        "en": "Salmon"
+      },
+      "categoryId": "meat",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 21
+    },
+    {
+      "id": "p-lait-demi-ecreme",
+      "name": "Lait demi-écrémé",
+      "translations": {
+        "en": "Semi-skimmed milk"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": true,
+      "stock": 1,
+      "min": 2,
+      "order": 22
+    },
+    {
+      "id": "p-yaourts-nature",
+      "name": "Yaourts nature",
+      "translations": {
+        "en": "Plain yogurts"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 23
+    },
+    {
+      "id": "p-beurre-doux",
+      "name": "Beurre doux",
+      "translations": {
+        "en": "Unsalted butter"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 0,
+      "min": 1,
+      "order": 24
+    },
+    {
+      "id": "p-comte",
+      "name": "Comté",
+      "translations": {
+        "en": "Comté cheese"
+      },
+      "categoryId": "dairy",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 25
+    },
+    {
+      "id": "p-baguette",
+      "name": "Baguette",
+      "translations": {
+        "en": "Baguette"
+      },
+      "categoryId": "bakery",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": true,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 26
+    },
+    {
+      "id": "p-croissants",
+      "name": "Croissants",
+      "translations": {
+        "en": "Croissants"
+      },
+      "categoryId": "bakery",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": false,
+      "stock": 0,
+      "min": 0,
+      "order": 27
+    },
+    {
+      "id": "p-croquettes-chat",
+      "name": "Croquettes chat",
+      "translations": {
+        "en": "Cat food"
+      },
+      "categoryId": "pets",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 1,
+      "min": 1,
+      "order": 28
+    },
+    {
+      "id": "p-litiere",
+      "name": "Litière",
+      "translations": {
+        "en": "Cat litter"
+      },
+      "categoryId": "pets",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 2,
+      "min": 1,
+      "order": 29
+    },
+    {
+      "id": "p-paracetamol",
+      "name": "Paracétamol",
+      "translations": {
+        "en": "Paracetamol"
+      },
+      "categoryId": "pharma",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 1,
+      "min": 1,
+      "order": 30
+    },
+    {
+      "id": "p-pansements",
+      "name": "Pansements",
+      "translations": {
+        "en": "Plasters"
+      },
+      "categoryId": "pharma",
+      "unitId": "u-piece",
+      "defaultQuantity": 1,
+      "starred": false,
+      "tracked": true,
+      "stock": 0,
+      "min": 1,
+      "order": 31
+    }
+  ],
+  "templates": [
+    {
+      "id": "t-semaine",
+      "name": "Semaine",
+      "order": 0,
+      "lines": [
+        {
+          "productId": "p-pates",
+          "quantity": 1
+        },
+        {
+          "productId": "p-lait-demi-ecreme",
+          "quantity": 1
+        },
+        {
+          "productId": "p-baguette",
+          "quantity": 1
+        },
+        {
+          "productId": "p-bananes",
+          "quantity": 1
+        },
+        {
+          "productId": "p-yaourts-nature",
+          "quantity": 1
+        },
+        {
+          "productId": "p-cafe-moulu",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "t-apero",
+      "name": "Apéro",
+      "order": 1,
+      "lines": [
+        {
+          "productId": "p-biere-blonde",
+          "quantity": 1
+        },
+        {
+          "productId": "p-vin-rouge",
+          "quantity": 1
+        },
+        {
+          "productId": "p-comte",
+          "quantity": 1
+        },
+        {
+          "productId": "p-baguette",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "t-menage",
+      "name": "Ménage",
+      "order": 2,
+      "lines": [
+        {
+          "productId": "p-lessive",
+          "quantity": 1
+        },
+        {
+          "productId": "p-eponges",
+          "quantity": 1
+        },
+        {
+          "productId": "p-liquide-vaisselle",
+          "quantity": 1
+        },
+        {
+          "productId": "p-papier-toilette",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

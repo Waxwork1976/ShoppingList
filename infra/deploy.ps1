@@ -6,6 +6,7 @@
   ./infra/deploy.ps1 -ResourceGroup rg-panier -AuthClientId <app-id> -AllowedUsers "colin@outlook.com"
   ./infra/deploy.ps1 -ResourceGroup rg-panier -AuthClientId <app-id> -Only web
 #>
+#Requires -Version 7.0
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string]$ResourceGroup,

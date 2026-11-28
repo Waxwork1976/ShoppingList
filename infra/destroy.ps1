@@ -2,6 +2,7 @@
 .SYNOPSIS
   Deletes the resource group with everything in it (data included). Optionally removes the app registrations.
 #>
+#Requires -Version 7.0
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
 param(
     [Parameter(Mandatory)] [string]$ResourceGroup,

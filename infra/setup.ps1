@@ -9,6 +9,7 @@
   # Also prepare GitHub Actions deployment (OIDC, no secrets stored in GitHub)
   ./infra/setup.ps1 -ResourceGroup rg-panier -Location switzerlandnorth -AllowedUsers "colin@outlook.com" -GitHubRepo Waxwork1976/ShoppingList
 #>
+#Requires -Version 7.0
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string]$ResourceGroup,

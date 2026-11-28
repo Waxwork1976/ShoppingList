@@ -47,8 +47,7 @@ if ($GitHubRepo) {
     $ghName = "$AppName-github-deploy"
     $gh = Invoke-Az ad app list --display-name $ghName --query '[0]'
     if (-not $gh) { $gh = Invoke-Az ad app create --display-name $ghName }
-    $ghSp = & az ad sp show --id $gh.appId -o json 2>$null
-    if ($LASTEXITCODE -ne 0) { $ghSp = Invoke-Az ad sp create --id $gh.appId } else { $ghSp = ($ghSp -join "`n") | ConvertFrom-Json }
+    $ghSp = Get-OrCreateServicePrincipal $gh.appId
 
     $existing = Invoke-Az ad app federated-credential list --id $gh.id
     if (-not ($existing | Where-Object { $_.name -eq 'main-branch' })) {

@@ -29,8 +29,12 @@ function Invoke-WithRetry([scriptblock]$Action, [int]$Attempts = 8, [int]$DelayS
 
 function Assert-AzLogin {
     if (-not (Get-Command az -ErrorAction SilentlyContinue)) { throw 'Install the Azure CLI first: https://aka.ms/installazurecli' }
+    # Not being signed in is expected here: let az fail without stopping the script.
+    $PSNativeCommandUseErrorActionPreference = $false
     $account = & az account show -o json 2>$null
-    if ($LASTEXITCODE -ne 0) {
+    $signedIn = $LASTEXITCODE -eq 0
+    $PSNativeCommandUseErrorActionPreference = $true
+    if (-not $signedIn) {
         Write-Step 'Signing in to Azure'
         & az login --only-show-errors | Out-Null
         $account = & az account show -o json
@@ -48,6 +52,14 @@ function Get-SignedInPrincipal {
     }
     $me = Invoke-Az ad signed-in-user show
     return @{ Id = $me.id; Type = 'User' }
+}
+
+# Returns the service principal of an app, creating it if missing. A list query is used because
+# 'az ad sp show' fails when it does not exist, which stops the script ($PSNativeCommandUseErrorActionPreference).
+function Get-OrCreateServicePrincipal([string]$AppId) {
+    $sp = Invoke-Az ad sp list --filter "appId eq '$AppId'" --query '[0]'
+    if (-not $sp) { $sp = Invoke-Az ad sp create --id $AppId }
+    return $sp
 }
 
 function Invoke-Graph([string]$Method, [string]$Uri, $Body) {
@@ -101,8 +113,7 @@ function Initialize-AppRegistration([string]$DisplayName, [string[]]$RedirectUri
         spa            = @{ redirectUris = $uris }
         web            = @{ implicitGrantSettings = @{ enableAccessTokenIssuance = $false; enableIdTokenIssuance = $false } }
     }
-    $sp = & az ad sp show --id $app.appId -o none 2>$null
-    if ($LASTEXITCODE -ne 0) { Invoke-Az ad sp create --id $app.appId | Out-Null }
+    $null = Get-OrCreateServicePrincipal $app.appId
     return $app.appId
 }
 

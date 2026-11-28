@@ -10,9 +10,10 @@ const product = (over: Partial<Product>): Product => ({
 const item = (over: Partial<ListItem>): ListItem => ({ id: 'i', listId: 'l', productId: 'p', quantity: 1, done: false, missing: false, updatedAt: '', ...over })
 
 describe('inventory rules (same as the API)', () => {
-  it('flags low and empty stock', () => {
+  it('flags stock under the minimum only', () => {
     expect(isLow(product({ stock: 1, min: 2 }))).toBe(true)
-    expect(isLow(product({ stock: 0, min: 0 }))).toBe(true)
+    expect(isLow(product({ stock: 0, min: 1 }))).toBe(true)
+    expect(isLow(product({ stock: 0, min: 0 }))).toBe(false)
     expect(isLow(product({ stock: 2, min: 2 }))).toBe(false)
     expect(isLow(product({ tracked: false, stock: 0, min: 3 }))).toBe(false)
   })

@@ -37,7 +37,7 @@ function newProduct(): Product {
   return {
     id: '', kind: 'product', name: search.value.trim(), order, translations: {},
     categoryId: aisle.value ?? p.categories.value[0]?.id ?? '',
-    unitId: p.catalog.value.units[0]?.id ?? null, defaultQuantity: 1, starred: false, archived: false, tracked: false, stock: 0, min: 0,
+    unitId: p.catalog.value.units[0]?.id ?? null, defaultQuantity: 1, starred: false, archived: false, tracked: true, stock: 0, min: 0,
   }
 }
 function edit(x: Product) { editing.value = JSON.parse(JSON.stringify({ ...x, translations: x.translations ?? {} })) }

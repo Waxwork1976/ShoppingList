@@ -50,8 +50,8 @@ public sealed class Product : CatalogDoc
     [JsonPropertyName("starred")] public bool Starred { get; set; }
     [JsonPropertyName("archived")] public bool Archived { get; set; }
 
-    /// <summary>When true the product appears in the inventory ("Inventaire").</summary>
-    [JsonPropertyName("tracked")] public bool Tracked { get; set; }
+    /// <summary>When true the product appears in the inventory ("Inventaire"). On by default.</summary>
+    [JsonPropertyName("tracked")] public bool Tracked { get; set; } = true;
     [JsonPropertyName("stock")] public decimal Stock { get; set; }
     [JsonPropertyName("min")] public decimal Min { get; set; }
 }

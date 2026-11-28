@@ -14,8 +14,8 @@ public static class ListRules
     public static EditLock NewLock(UserInfo user, DateTimeOffset now) =>
         new() { UserId = user.Id, UserName = user.Name, ExpiresAt = now + LockDuration };
 
-    /// <summary>Stock is low when under the minimum, or empty.</summary>
-    public static bool IsLow(Product p) => p.Tracked && (p.Stock < p.Min || p.Stock <= 0);
+    /// <summary>Stock is low when under the minimum. A minimum of 0 means "tracked, never alert".</summary>
+    public static bool IsLow(Product p) => p.Tracked && p.Stock < p.Min;
 
     /// <summary>How many to buy so stock gets back to <c>min * factor</c>, at least one.</summary>
     public static decimal RestockQuantity(Product p, decimal factor) =>

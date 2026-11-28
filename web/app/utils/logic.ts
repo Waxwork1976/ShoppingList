@@ -6,7 +6,8 @@ export function localName(doc: { name: string; translations?: Translations }, lo
 }
 
 export function isLow(p: Pick<Product, 'tracked' | 'stock' | 'min'>): boolean {
-  return p.tracked && (p.stock < p.min || p.stock <= 0)
+  // A minimum of 0 means "tracked, never alert".
+  return p.tracked && p.stock < p.min
 }
 
 export function restockQuantity(p: Pick<Product, 'stock' | 'min'>, factor = 2): number {

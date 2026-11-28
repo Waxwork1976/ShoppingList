@@ -94,7 +94,9 @@
     "ok": "OK",
     "minimum": "Minimum",
     "toList": "+{n} à la liste",
-    "onList": "Sur la liste ×{n}"
+    "onList": "Sur la liste ×{n}",
+    "untracked": "{n} produit n’est pas encore dans l’inventaire. | {n} produit n’est pas encore dans l’inventaire. | {n} produits ne sont pas encore dans l’inventaire.",
+    "trackAll": "Les ajouter"
   },
   "cupboard": {
     "title": "Tour du placard",

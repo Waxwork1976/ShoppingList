@@ -194,7 +194,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 4
@@ -209,7 +209,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 5
@@ -224,7 +224,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 6
@@ -239,7 +239,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": true,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 7
@@ -344,7 +344,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": true,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 14
@@ -359,7 +359,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 15
@@ -374,7 +374,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": true,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 16
@@ -389,7 +389,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 17
@@ -404,7 +404,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 18
@@ -419,7 +419,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 19
@@ -434,7 +434,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 20
@@ -449,7 +449,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 21
@@ -494,7 +494,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 24
@@ -509,7 +509,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 25
@@ -524,7 +524,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 26
@@ -539,7 +539,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 27
@@ -554,7 +554,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 28
@@ -569,7 +569,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 29
@@ -584,7 +584,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 30
@@ -599,7 +599,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 31
@@ -614,7 +614,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 32
@@ -629,7 +629,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": true,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 33
@@ -644,7 +644,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 34
@@ -689,7 +689,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 37
@@ -704,7 +704,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 38
@@ -719,7 +719,7 @@
       "unitId": "u-piece",
       "defaultQuantity": 1,
       "starred": false,
-      "tracked": false,
+      "tracked": true,
       "stock": 0,
       "min": 0,
       "order": 39

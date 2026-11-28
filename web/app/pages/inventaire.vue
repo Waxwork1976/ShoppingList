@@ -11,6 +11,14 @@ const low = computed(() => tracked.value.filter(isLow))
 const lowNotOnList = computed(() => low.value.filter(x => !p.itemByProduct.value.has(x.id)))
 const sections = computed(() => groupByCategory(tracked.value, p.categories.value, x => x.categoryId))
 const factor = computed(() => p.settings.value?.restockFactor ?? 2)
+// Products are in the inventory by default; older ones may not be yet.
+const untracked = computed(() => p.products.value.filter(x => !x.tracked))
+const trackingAll = ref(false)
+async function trackAll() {
+  trackingAll.value = true
+  try { for (const x of untracked.value) await p.setStock(x, { tracked: true }) }
+  finally { trackingAll.value = false }
+}
 
 function status(x: Product) {
   if (x.stock <= 0) return t('inventory.empty')
@@ -37,6 +45,11 @@ onBeforeUnmount(() => p.stopEditing())
     </section>
 
     <ListBanners />
+
+    <div v-if="untracked.length" class="card track-all">
+      <div>{{ t('inventory.untracked', { n: untracked.length }, untracked.length) }}</div>
+      <button class="btn btn-sm" :disabled="trackingAll" @click="trackAll">{{ t('inventory.trackAll') }}</button>
+    </div>
 
     <div v-if="!tracked.length" class="empty">{{ t('inventory.none') }} <NuxtLink to="/produits">{{ t('tabs.products') }}</NuxtLink></div>
 
@@ -69,6 +82,7 @@ onBeforeUnmount(() => p.stopEditing())
 .counter { display: flex; align-items: flex-end; gap: 12px; }
 .big { font-family: var(--font-heading); font-weight: 800; font-size: 72px; line-height: .8; color: var(--color-accent); }
 .label { font-size: 14px; line-height: 1.2; }
+.track-all { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .inv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-divider); }
 .inv-main { display: flex; flex-direction: column; gap: 4px; }
 .inv-name { font-size: 15px; }

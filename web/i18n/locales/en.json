@@ -94,7 +94,9 @@
     "ok": "OK",
     "minimum": "Minimum",
     "toList": "+{n} to the list",
-    "onList": "On the list ×{n}"
+    "onList": "On the list ×{n}",
+    "untracked": "{n} product is not in the inventory yet. | {n} product is not in the inventory yet. | {n} products are not in the inventory yet.",
+    "trackAll": "Add them"
   },
   "cupboard": {
     "title": "Cupboard check",

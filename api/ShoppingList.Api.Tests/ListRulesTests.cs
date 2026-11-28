@@ -21,7 +21,8 @@ public class ListRulesTests
     }
 
     [Theory]
-    [InlineData(true, 0, 0, true)]   // tracked and empty
+    [InlineData(true, 0, 0, false)]  // tracked, empty, no minimum: never alerts
+    [InlineData(true, 0, 1, true)]   // empty with a minimum
     [InlineData(true, 1, 2, true)]   // under the minimum
     [InlineData(true, 2, 2, false)]
     [InlineData(false, 0, 1, false)] // not tracked

@@ -23,7 +23,8 @@
     "store": "Mode magasin",
     "settings": "Réglages",
     "low": "bas",
-    "forYou": "pour vous"
+    "forYou": "pour vous",
+    "products": "Produits"
   },
   "login": {
     "slogan1": "Une liste.",
@@ -207,5 +208,14 @@
     "page_too_large": "La page est trop volumineuse.",
     "type_invalid": "Format d’image non pris en charge.",
     "not_household": "Ce compte n’a pas accès."
+  },
+  "products": {
+    "title": "Produits",
+    "count": "aucun produit | 1 produit | {n} produits",
+    "active": "Actifs",
+    "archived": "Archivés",
+    "restore": "Restaurer",
+    "none": "Aucun produit ici. Ajoutez-en un.",
+    "noneArchived": "Aucun produit archivé."
   }
 }

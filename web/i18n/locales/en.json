@@ -23,7 +23,8 @@
     "store": "Store mode",
     "settings": "Settings",
     "low": "low",
-    "forYou": "for you"
+    "forYou": "for you",
+    "products": "Products"
   },
   "login": {
     "slogan1": "One list.",
@@ -207,5 +208,14 @@
     "page_too_large": "The page is too large.",
     "type_invalid": "Image format not supported.",
     "not_household": "This account has no access."
+  },
+  "products": {
+    "title": "Products",
+    "count": "no products | 1 product | {n} products",
+    "active": "Active",
+    "archived": "Archived",
+    "restore": "Restore",
+    "none": "No products here. Add one.",
+    "noneArchived": "No archived products."
   }
 }

@@ -1,0 +1,101 @@
+<script setup lang="ts">
+// "Produits": the whole catalog in one place — search, filter by rayon, add, edit, archive and restore.
+import type { Product } from '~/types'
+
+const p = usePanier()
+const { t } = useI18n()
+
+const search = ref('')
+const aisle = ref<string | null>(null) // null = Tous
+const archivedView = ref(false)
+const editing = ref<Product | null>(null)
+
+const pool = computed(() => p.catalog.value.products.filter(x => !!x.archived === archivedView.value))
+const archivedCount = computed(() => p.catalog.value.products.filter(x => x.archived).length)
+const countByCat = computed(() => {
+  const m = new Map<string, number>()
+  for (const x of pool.value) m.set(x.categoryId, (m.get(x.categoryId) ?? 0) + 1)
+  return m
+})
+const groups = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  const shown = pool.value
+    .filter(x => !aisle.value || x.categoryId === aisle.value)
+    .filter(x => !q || p.name(x).toLowerCase().includes(q) || x.name.toLowerCase().includes(q))
+  return p.categories.value
+    .map(c => ({ category: c, products: shown.filter(x => x.categoryId === c.id).sort((a, b) => a.order - b.order) }))
+    .filter(g => g.products.length)
+})
+const total = computed(() => groups.value.reduce((n, g) => n + g.products.length, 0))
+
+function unitLabel(x: Product) {
+  const u = p.catalog.value.units.find(u => u.id === x.unitId)
+  return u ? p.name(u) : ''
+}
+function newProduct(): Product {
+  const order = Math.max(0, ...p.catalog.value.products.map(x => x.order)) + 1
+  return {
+    id: '', kind: 'product', name: search.value.trim(), order, translations: {},
+    categoryId: aisle.value ?? p.categories.value[0]?.id ?? '',
+    unitId: p.catalog.value.units[0]?.id ?? null, defaultQuantity: 1, starred: false, archived: false, tracked: false, stock: 0, min: 0,
+  }
+}
+function edit(x: Product) { editing.value = JSON.parse(JSON.stringify({ ...x, translations: x.translations ?? {} })) }
+const archive = (x: Product) => p.deleteCatalog(x)
+const restore = (x: Product) => p.saveCatalog({ ...x, archived: false })
+</script>
+
+<template>
+  <AppShell :title="t('products.title')" :subtitle="t('products.count', { n: total }, total)">
+    <div class="toolbar">
+      <input v-model="search" class="input" type="search" :placeholder="t('settings.searchProducts')">
+      <button class="btn btn-primary" @click="editing = newProduct()">+ {{ t('settings.newProduct') }}</button>
+    </div>
+
+    <div class="chips filters" role="group" :aria-label="t('list.rayons')">
+      <button class="chip" :aria-pressed="!aisle" @click="aisle = null">{{ t('list.all') }} · {{ pool.length }}</button>
+      <button v-for="c in p.categories.value" :key="c.id" class="chip" :aria-pressed="aisle === c.id" @click="aisle = c.id">
+        {{ p.name(c) }} · {{ countByCat.get(c.id) || 0 }}
+      </button>
+    </div>
+
+    <div class="chips views" role="group">
+      <button class="chip" :aria-pressed="!archivedView" @click="archivedView = false">{{ t('products.active') }}</button>
+      <button class="chip" :aria-pressed="archivedView" @click="archivedView = true">{{ t('products.archived') }} · {{ archivedCount }}</button>
+    </div>
+
+    <div v-if="!groups.length" class="empty">{{ archivedView ? t('products.noneArchived') : t('products.none') }}</div>
+
+    <section v-for="g in groups" :key="g.category.id" class="group">
+      <div class="section-head"><h6>{{ p.name(g.category) }}</h6><span class="muted small">{{ g.products.length }}</span></div>
+      <div v-for="x in g.products" :key="x.id" class="row">
+        <StarButton v-if="!x.archived" :on="!!x.starred" @toggle="p.toggleStar(x)" />
+        <img v-if="x.imageUrl" :src="x.imageUrl" alt="" class="thumb">
+        <button type="button" class="row-name name-btn" @click="edit(x)">
+          <span>{{ p.name(x) }}</span>
+          <span class="muted small">
+            {{ unitLabel(x) }}<template v-if="x.defaultQuantity !== 1"> · ×{{ x.defaultQuantity }}</template><template v-if="x.tracked"> · {{ t('settings.trackedShort', { stock: x.stock, min: x.min }) }}</template>
+          </span>
+        </button>
+        <button v-if="!x.archived" type="button" class="btn btn-sm" @click="archive(x)">{{ t('settings.archive') }}</button>
+        <button v-else type="button" class="btn btn-sm" @click="restore(x)">{{ t('products.restore') }}</button>
+      </div>
+    </section>
+
+    <ProductEditor v-model="editing" />
+  </AppShell>
+</template>
+
+<style scoped>
+.toolbar { display: flex; gap: 8px; padding-top: 12px; }
+.toolbar .input { flex: 1; min-width: 0; }
+.filters, .views { padding-top: 10px; }
+.views .chip { min-height: 30px; font-size: 12px; }
+.group { margin-top: 8px; }
+.thumb { width: 36px; height: 36px; object-fit: cover; border: 1px solid var(--color-divider); flex: none; }
+.name-btn {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  border: 0; background: none; padding: 6px 0; text-align: left; cursor: pointer; color: inherit; font: inherit;
+}
+.name-btn:hover span:first-child { text-decoration: underline; }
+</style>

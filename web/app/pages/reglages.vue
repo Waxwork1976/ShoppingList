@@ -1,15 +1,14 @@
 <script setup lang="ts">
-// "Réglages" — everything configurable: rayons, products (with photos and stock), favourite lists,
-// lists, household, promotions page, look and language.
-import type { AppSettings, Category, Product, Template } from '~/types'
+// "Réglages" — rayons, favourite lists, lists, household, look and language.
+// Products have their own page (/produits).
+import type { AppSettings, Category, Template } from '~/types'
 
 const p = usePanier()
 const auth = useAuth()
 const { t, locale, locales, setLocale } = useI18n()
 
-const section = ref<string>('produits')
+const section = ref<string>('rayons')
 const sections = computed(() => [
-  { id: 'produits', label: t('settings.products') },
   { id: 'rayons', label: t('settings.categories') },
   { id: 'favoris', label: t('settings.templates') },
   { id: 'listes', label: t('settings.lists') },
@@ -20,42 +19,9 @@ const sections = computed(() => [
 
 onMounted(() => {
   const hash = location.hash.replace('#', '')
+  if (hash === 'produits') return navigateTo('/produits', { replace: true })
   if (sections.value.some(s => s.id === hash)) section.value = hash
 })
-
-// ---- Products ----
-const search = ref('')
-const showArchived = ref(false)
-const editing = ref<Product | null>(null)
-const uploading = ref(false)
-const shownProducts = computed(() => {
-  const q = search.value.trim().toLowerCase()
-  return p.catalog.value.products
-    .filter(x => (showArchived.value ? true : !x.archived))
-    .filter(x => !q || p.name(x).toLowerCase().includes(q) || x.name.toLowerCase().includes(q))
-})
-function newProduct(): Product {
-  return {
-    id: '', kind: 'product', name: '', order: 0, translations: {}, categoryId: p.categories.value[0]?.id ?? '',
-    unitId: p.catalog.value.units[0]?.id ?? null, defaultQuantity: 1, starred: false, archived: false, tracked: false, stock: 0, min: 0,
-  }
-}
-function edit(x: Product) { editing.value = JSON.parse(JSON.stringify({ ...x, translations: x.translations ?? {} })) }
-async function saveProduct() {
-  if (!editing.value) return
-  if (await p.saveCatalog({ ...editing.value, archived: false })) editing.value = null
-}
-async function archiveProduct() {
-  if (editing.value?.id && (await p.deleteCatalog(editing.value))) editing.value = null
-}
-async function onImage(e: Event) {
-  const file = (e.target as HTMLInputElement).files?.[0]
-  if (!file || !editing.value) return
-  uploading.value = true
-  const url = await p.uploadImage(file)
-  uploading.value = false
-  if (url) editing.value.imageUrl = url
-}
 
 // ---- Categories ----
 const newCategory = ref('')
@@ -114,24 +80,8 @@ async function changeLanguage(code: string) {
   <AppShell :title="t('settings.title')">
     <div class="chips tabs">
       <button v-for="s in sections" :key="s.id" class="chip" :aria-pressed="section === s.id" @click="section = s.id">{{ s.label }}</button>
+      <NuxtLink to="/produits" class="chip">{{ t('settings.products') }} →</NuxtLink>
     </div>
-
-    <!-- Products -->
-    <section v-if="section === 'produits'" class="stack">
-      <div class="spread">
-        <input v-model="search" class="input" type="search" :placeholder="t('settings.searchProducts')">
-        <button class="btn btn-primary" @click="editing = newProduct()">+ {{ t('common.add') }}</button>
-      </div>
-      <label class="check"><input v-model="showArchived" type="checkbox"> {{ t('settings.showArchived') }}</label>
-      <div v-for="x in shownProducts" :key="x.id" class="row clickable" @click="edit(x)">
-        <img v-if="x.imageUrl" :src="x.imageUrl" alt="" class="thumb">
-        <div class="row-name">
-          {{ p.name(x) }} <span v-if="x.starred" class="accent">★</span>
-          <div class="muted small">{{ p.name(p.categoryById.value.get(x.categoryId)) }}<template v-if="x.tracked"> · {{ t('settings.trackedShort', { stock: x.stock, min: x.min }) }}</template><template v-if="x.archived"> · {{ t('settings.archived') }}</template></div>
-        </div>
-        <span aria-hidden="true">›</span>
-      </div>
-    </section>
 
     <!-- Categories -->
     <section v-if="section === 'rayons'" class="stack">
@@ -231,50 +181,6 @@ async function changeLanguage(code: string) {
       <button class="btn" @click="auth.signOut()">{{ t('settings.signOut') }}</button>
     </section>
 
-    <!-- Product editor -->
-    <div v-if="editing" class="dialog-backdrop" @click.self="editing = null">
-      <form class="dialog" role="dialog" aria-modal="true" @submit.prevent="saveProduct">
-        <h2>{{ editing.id ? t('settings.editProduct') : t('settings.newProduct') }}</h2>
-        <div class="field"><label>{{ t('settings.name') }}</label><input v-model="editing.name" class="input" required maxlength="120"></div>
-        <div v-for="l in locales.filter(x => x.code !== 'fr')" :key="l.code" class="field">
-          <label>{{ t('settings.nameIn', { lang: l.name }) }}</label>
-          <input v-model="editing.translations![l.code]" class="input">
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>{{ t('settings.category') }}</label>
-            <select v-model="editing.categoryId" class="input" required>
-              <option v-for="c in p.categories.value" :key="c.id" :value="c.id">{{ p.name(c) }}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>{{ t('settings.unit') }}</label>
-            <select v-model="editing.unitId" class="input">
-              <option v-for="u in p.catalog.value.units" :key="u.id" :value="u.id">{{ p.name(u) }}</option>
-            </select>
-          </div>
-        </div>
-        <div class="field"><label>{{ t('settings.defaultQuantity') }}</label><input v-model.number="editing.defaultQuantity" class="input" type="number" min="0.1" step="any" required></div>
-        <label class="check"><input v-model="editing.starred" type="checkbox"> {{ t('settings.starred') }}</label>
-        <label class="check"><input v-model="editing.tracked" type="checkbox"> {{ t('settings.tracked') }}</label>
-        <div v-if="editing.tracked" class="grid-2">
-          <div class="field"><label>{{ t('settings.stock') }}</label><input v-model.number="editing.stock" class="input" type="number" min="0" step="any"></div>
-          <div class="field"><label>{{ t('inventory.minimum') }}</label><input v-model.number="editing.min" class="input" type="number" min="0" step="any"></div>
-        </div>
-        <div class="field">
-          <label>{{ t('settings.photo') }}</label>
-          <img v-if="editing.imageUrl" :src="editing.imageUrl" alt="" class="photo">
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" @change="onImage">
-          <span v-if="uploading" class="small muted">{{ t('settings.uploading') }}</span>
-        </div>
-        <div class="grid-2">
-          <button v-if="editing.id && !editing.archived" type="button" class="btn btn-danger" @click="archiveProduct">{{ t('settings.archive') }}</button>
-          <button v-else type="button" class="btn" @click="editing = null">{{ t('common.cancel') }}</button>
-          <button class="btn btn-primary" :disabled="uploading">{{ t('common.save') }}</button>
-        </div>
-      </form>
-    </div>
-
     <!-- Favourite list editor -->
     <div v-if="editingTemplate" class="dialog-backdrop" @click.self="editingTemplate = null">
       <form class="dialog" role="dialog" aria-modal="true" @submit.prevent="saveTemplate">
@@ -300,8 +206,6 @@ async function changeLanguage(code: string) {
 .tabs { padding: 12px 0; }
 .clickable { cursor: pointer; }
 .clickable:hover { background: var(--color-neutral-100); }
-.thumb { width: 40px; height: 40px; object-fit: cover; border: 1px solid var(--color-divider); }
-.photo { width: 120px; height: 120px; object-fit: cover; border: 2px solid var(--color-divider); }
 .tpl-products { max-height: 40vh; overflow-y: auto; border: 1px solid var(--color-divider); padding: 4px 12px; }
 .color { padding: 2px; height: 44px; }
 .row .input { flex: 1; }

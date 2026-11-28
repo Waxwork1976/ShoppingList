@@ -38,7 +38,7 @@ onBeforeUnmount(() => p.stopEditing())
 
     <ListBanners />
 
-    <div v-if="!tracked.length" class="empty">{{ t('inventory.none') }} <NuxtLink to="/reglages#produits">{{ t('tabs.settings') }}</NuxtLink></div>
+    <div v-if="!tracked.length" class="empty">{{ t('inventory.none') }} <NuxtLink to="/produits">{{ t('tabs.products') }}</NuxtLink></div>
 
     <div v-for="s in sections" :key="s.category.id">
       <div class="section-head"><h6>{{ p.name(s.category) }}</h6></div>

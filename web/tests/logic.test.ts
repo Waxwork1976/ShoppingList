@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findProductByName, groupByCategory, isLockedByOther, isLow, localName, restockQuantity, shopProgress, stockPercent } from '../app/utils/logic'
+import { findProductByName, groupByCategory, isLockedByOther, isLow, isMenuProduct, localName, orderCategories, restockQuantity, shopProgress, stockPercent } from '../app/utils/logic'
 import type { Category, ListItem, Product } from '../app/types'
 
 const cat = (id: string, order: number): Category => ({ id, kind: 'category', name: id, order })
@@ -49,5 +49,30 @@ describe('list helpers', () => {
   it('uses translations when present', () => {
     expect(localName({ name: 'Pâtes', translations: { en: 'Pasta' } }, 'en')).toBe('Pasta')
     expect(localName({ name: 'Pâtes', translations: { en: ' ' } }, 'en')).toBe('Pâtes')
+  })
+})
+
+describe('walk order per shop', () => {
+  const cats = [cat('dairy', 2), cat('veg', 0), cat('meat', 1), cat('bakery', 3)]
+  it('uses the default rayon order without a list order', () => {
+    expect(orderCategories(cats, null).map(c => c.id)).toEqual(['veg', 'meat', 'dairy', 'bakery'])
+  })
+  it('follows the list order, then appends rayons it does not mention', () => {
+    const ordered = orderCategories(cats, ['dairy', 'veg', 'gone'])
+    expect(ordered.map(c => c.id)).toEqual(['dairy', 'veg', 'meat', 'bakery'])
+    expect(ordered.map(c => c.order)).toEqual([0, 1, 2, 3])
+  })
+  it('makes groupByCategory follow the walk order', () => {
+    const rows = [{ c: 'veg' }, { c: 'dairy' }]
+    expect(groupByCategory(rows, orderCategories(cats, ['dairy', 'veg']), r => r.c).map(s => s.category.id)).toEqual(['dairy', 'veg'])
+  })
+})
+
+describe('menu du jour', () => {
+  it('recognises the menu product whatever the case or accents', () => {
+    expect(isMenuProduct({ name: 'Menu du jour' })).toBe(true)
+    expect(isMenuProduct({ name: ' menu  du JOUR ' })).toBe(true)
+    expect(isMenuProduct({ name: 'Menu enfant' })).toBe(false)
+    expect(isMenuProduct(undefined)).toBe(false)
   })
 })

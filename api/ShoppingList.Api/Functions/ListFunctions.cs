@@ -26,6 +26,10 @@ public sealed class ListFunctions(ListService lists)
     public Task<IActionResult> Rename([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "lists/{listId}")] HttpRequest req, string listId, FunctionContext ctx) =>
         Api.Run(async () => await lists.RenameAsync(listId, (await Api.Body<RenameListRequest>(req)).Name, ctx.User(), ctx.CancellationToken));
 
+    [Function("ListAisleOrder")]
+    public Task<IActionResult> AisleOrder([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "lists/{listId}/aisles")] HttpRequest req, string listId, FunctionContext ctx) =>
+        Api.Run(async () => await lists.SetAisleOrderAsync(listId, (await Api.Body<AisleOrderRequest>(req)).Order, ctx.User(), ctx.CancellationToken));
+
     [Function("ListDelete")]
     public Task<IActionResult> Delete([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "lists/{listId}")] HttpRequest req, string listId, FunctionContext ctx) =>
         Api.Run(async () => { await lists.ArchiveAsync(listId, ctx.User(), ctx.CancellationToken); return null; });

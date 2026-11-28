@@ -225,5 +225,19 @@
     "new": "Nouvelle liste",
     "namePlaceholder": "Nom de la liste (ex. Coop, Migros)",
     "manage": "Renommer ou supprimer des listes"
+  },
+  "walk": {
+    "open": "Ordre du parcours",
+    "title": "Parcours — {list}",
+    "help": "Rangez les rayons dans l’ordre où vous les traversez dans ce magasin. Glissez la poignée ⠿ ou utilisez ↑ ↓.",
+    "drag": "Glisser pour déplacer",
+    "reset": "Ordre par défaut"
+  },
+  "menu": {
+    "name": "Menu du jour",
+    "help": "Laissez le choix du repas à la personne qui fait les courses.",
+    "shopperChooses": "au choix de qui fait les courses",
+    "yourChoice": "À vous de choisir le repas",
+    "placeholder": "Qu’avez-vous choisi ?"
   }
 }

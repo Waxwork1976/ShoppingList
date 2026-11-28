@@ -6,6 +6,30 @@ public static class ListDocTypes
 {
     public const string List = "list";
     public const string Item = "item";
+    public const string Trip = "trip";
+}
+
+/// <summary>
+/// One finished shopping trip ("Terminer les courses"): what was bought and what could not be found.
+/// Kept in the <c>lists</c> container (partition <c>/listId</c>) as the household's buying habits.
+/// </summary>
+public sealed class TripDoc
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("listId")] public string ListId { get; set; } = "";
+    [JsonPropertyName("type")] public string Type { get; set; } = ListDocTypes.Trip;
+    [JsonPropertyName("at")] public DateTimeOffset At { get; set; }
+    [JsonPropertyName("by")] public string By { get; set; } = "";
+    [JsonPropertyName("bought")] public List<TripLine> Bought { get; set; } = [];
+    [JsonPropertyName("missing")] public List<string> Missing { get; set; } = [];
+}
+
+public sealed class TripLine
+{
+    [JsonPropertyName("productId")] public string ProductId { get; set; } = "";
+    [JsonPropertyName("quantity")] public decimal Quantity { get; set; }
+    /// <summary>What the shopper wrote on the item, e.g. the dish chosen for "Menu du jour".</summary>
+    [JsonPropertyName("note")] public string? Note { get; set; }
 }
 
 /// <summary>A shopping list. Stored in the <c>lists</c> container, partition key <c>/listId</c>, with <c>id == listId</c>.</summary>
@@ -21,6 +45,8 @@ public sealed class ShoppingListDoc
     [JsonPropertyName("lock")] public EditLock? Lock { get; set; }
     /// <summary>Last "Prévenir" message sent to the other household members.</summary>
     [JsonPropertyName("notice")] public ListNotice? Notice { get; set; }
+    /// <summary>Category ids in this shop's walk order. Null or empty = the household's default rayon order.</summary>
+    [JsonPropertyName("aisleOrder")] public List<string>? AisleOrder { get; set; }
     [JsonPropertyName("updatedAt")] public DateTimeOffset UpdatedAt { get; set; }
     [JsonPropertyName("_etag")] public string? ETag { get; set; }
 }
@@ -64,6 +90,7 @@ public sealed class ListView
 // Request bodies
 public sealed record CreateListRequest(string Name);
 public sealed record RenameListRequest(string Name);
+public sealed record AisleOrderRequest(List<string>? Order);
 public sealed record AddItemRequest(string? ProductId, string? Name, string? CategoryId, decimal? Quantity, string? Note);
 public sealed record UpdateItemRequest(decimal? Quantity, string? Note, bool? Done, bool? Missing);
 public sealed record NotifyRequest(string? Message);

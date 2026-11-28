@@ -35,6 +35,25 @@ export function groupByCategory<T>(rows: T[], categories: Category[], categoryOf
   return sections.filter(s => s.items.length > 0)
 }
 
+/**
+ * Rayons in a shop's walk order: the list's own order first, then any rayon it does not mention
+ * (e.g. created later) in the default order. `order` is renumbered so groupByCategory follows it.
+ */
+export function orderCategories(categories: Category[], aisleOrder?: string[] | null): Category[] {
+  const byDefault = [...categories].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
+  if (!aisleOrder?.length) return byDefault
+  const rank = new Map(aisleOrder.map((id, i) => [id, i]))
+  const listed = byDefault.filter(c => rank.has(c.id)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!)
+  const rest = byDefault.filter(c => !rank.has(c.id))
+  return [...listed, ...rest].map((c, i) => ({ ...c, order: i }))
+}
+
+/** "Menu du jour": a list entry that leaves the choice of the meal to the shopper. */
+export const MENU_PRODUCT_NAME = 'Menu du jour'
+export function isMenuProduct(p: Pick<Product, 'name'> | undefined): boolean {
+  return !!p && normalize(p.name) === normalize(MENU_PRODUCT_NAME)
+}
+
 export function normalize(value: string): string {
   return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’`]/g, "'").replace(/[\s_-]+/g, ' ').trim()
 }

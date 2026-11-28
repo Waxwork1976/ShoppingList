@@ -33,6 +33,8 @@ export interface ListNotice { from: string; message: string; at: string }
 export interface ShoppingList {
   id: string; listId: string; name: string; createdAt: string; updatedAt: string
   archived?: boolean; lock?: EditLock | null; notice?: ListNotice | null; _etag?: string | null
+  /** Rayon ids in this shop's walk order; empty = default rayon order. */
+  aisleOrder?: string[] | null
 }
 export interface ListItem {
   id: string; listId: string; productId: string; quantity: number; note?: string | null

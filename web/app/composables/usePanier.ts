@@ -2,7 +2,7 @@ import type {
   AppSettings, Bootstrap, Catalog, CatalogDoc, Category, FinishResult, ListItem, ListView, Me, Product, PromoView,
   ShoppingList, Template,
 } from '~/types'
-import { isLockedByOther, localName, shopProgress } from '~/utils/logic'
+import { isLockedByOther, isMenuProduct, localName, MENU_PRODUCT_NAME, orderCategories, shopProgress } from '~/utils/logic'
 
 type ListProgress = ReturnType<typeof shopProgress>
 import { ApiError, useApi } from './useApi'
@@ -38,6 +38,8 @@ export function usePanier() {
   const productById = computed(() => new Map(catalog.value.products.map(p => [p.id, p])))
   const categoryById = computed(() => new Map(catalog.value.categories.map(c => [c.id, c])))
   const categories = computed(() => [...catalog.value.categories].sort((a, b) => a.order - b.order))
+  /** Rayons in the current list's walk order (its shop), falling back to the default order. */
+  const walkCategories = computed(() => orderCategories(catalog.value.categories, view.value?.list.aisleOrder))
   const items = computed<ListItem[]>(() => view.value?.items ?? [])
   const itemByProduct = computed(() => new Map(items.value.map(i => [i.productId, i])))
   const lock = computed(() => view.value?.list.lock ?? null)
@@ -203,6 +205,24 @@ export function usePanier() {
     return res
   }
 
+  // ---- "Menu du jour": the shopper chooses the meal ----
+  const menuProduct = computed(() => catalog.value.products.find(x => !x.archived && isMenuProduct(x)))
+  const menuItem = computed(() => (menuProduct.value ? itemByProduct.value.get(menuProduct.value.id) : undefined))
+  const isMenuItem = (i: ListItem) => isMenuProduct(productById.value.get(i.productId))
+
+  /** Puts "Menu du jour" on the list once (creating the product the first time). */
+  async function addMenu() {
+    if (menuItem.value) return
+    if (menuProduct.value) return increment(menuProduct.value.id)
+    return addByName(MENU_PRODUCT_NAME, categories.value[0]?.id)
+  }
+
+  /** The shopper's note on an item, e.g. the dish chosen for "Menu du jour". */
+  const setNote = (item: ListItem, note: string) =>
+    write(`/items/${item.id}`, 'put', { note: note.trim() }, v => {
+      v.items = v.items.map(i => (i.id === item.id ? { ...i, note: note.trim() } : i))
+    })
+
   const toggle = (item: ListItem, what: 'done' | 'missing') =>
     write(`/items/${item.id}/toggle/${what}`, 'post', undefined, v => {
       v.items = v.items.map(i => i.id !== item.id ? i
@@ -316,6 +336,19 @@ export function usePanier() {
     catch (e) { handleError(e) }
   }
 
+  /** Saves the current list's walk order (rayon ids); an empty order goes back to the default. */
+  async function setAisleOrder(order: string[]) {
+    if (!listId.value || !view.value) return false
+    if (readOnly.value) { notify(t('lock.readOnly', { name: lockedBy.value })); return false }
+    try {
+      const list = await api.put<ShoppingList>(`/lists/${listId.value}/aisles`, { order })
+      view.value = { ...view.value, list }
+      notify(t('settings.saved'))
+      return true
+    }
+    catch (e) { handleError(e); return false }
+  }
+
   async function deleteList(l: ShoppingList) {
     try {
       await api.del(`/lists/${l.listId}`)
@@ -359,12 +392,12 @@ export function usePanier() {
 
   return {
     me, settings, catalog, lists, listId, view, promos, loaded, loadError, toast, editing,
-    products, productById, categoryById, categories, items, itemByProduct, lock, readOnly, lockedBy, otherMembers,
+    products, productById, categoryById, categories, walkCategories, items, itemByProduct, lock, readOnly, lockedBy, otherMembers,
     name, productName, categoryOfItem,
     load, refreshList, selectList, refreshListCounts, listProgress, startEditing, stopEditing, startWatching, stopTimers,
-    setQuantity, increment, decrement, addByName, toggle, addTemplate, restockLow, finishShopping, sendNotice,
+    setQuantity, increment, decrement, addByName, toggle, menuProduct, menuItem, isMenuItem, addMenu, setNote, addTemplate, restockLow, finishShopping, sendNotice,
     reloadCatalog, setStock, toggleStar, saveCatalog, deleteCatalog, saveSettings, uploadImage,
-    createList, renameList, deleteList, loadPromos, analysePromos, refreshPromos, notify, handleError,
+    createList, renameList, deleteList, setAisleOrder, loadPromos, analysePromos, refreshPromos, notify, handleError,
   }
 }
 

@@ -12,12 +12,12 @@ const activeCat = useState<string | null>('p.activeCat', () => null)
 const draft = ref('')
 const input = ref<HTMLInputElement | null>(null)
 
-const activeCategory = computed(() => p.categories.value.find(c => c.id === activeCat.value) ?? null)
+const activeCategory = computed(() => p.walkCategories.value.find(c => c.id === activeCat.value) ?? null)
 const aisleProducts = computed(() => activeCategory.value
   ? p.products.value.filter(x => x.categoryId === activeCategory.value!.id).sort((a, b) => a.order - b.order)
   : [])
 const placeholder = computed(() => activeCategory.value ? t('list.addIn', { cat: p.name(activeCategory.value) }) : t('list.addAny'))
-const sections = computed(() => groupByCategory(p.items.value, p.categories.value, p.categoryOfItem))
+const sections = computed(() => groupByCategory(p.items.value, p.walkCategories.value, p.categoryOfItem))
 const countByCat = computed(() => {
   const m = new Map<string, number>()
   for (const i of p.items.value) { const c = p.categoryOfItem(i); if (c) m.set(c, (m.get(c) ?? 0) + 1) }
@@ -56,6 +56,7 @@ onBeforeUnmount(() => p.stopEditing())
   <AppShell :title="p.view.value?.list.name ?? t('list.title')" :subtitle="subtitle" wide>
     <template #subheader>
       <div class="chips fav-strip" :aria-label="t('list.favorites')">
+        <button v-if="!p.menuItem.value" class="chip menu-chip" :disabled="p.readOnly.value" @click="p.addMenu()">+ {{ t('menu.name') }}</button>
         <button v-for="tpl in templates" :key="tpl.id" class="chip" :disabled="p.readOnly.value" @click="p.addTemplate(tpl)">+ {{ tpl.name }}</button>
         <button v-for="f in starredNotOnList" :key="f.id" class="chip" :disabled="p.readOnly.value" @click="p.increment(f.id)">★ {{ p.name(f) }}</button>
       </div>
@@ -68,7 +69,7 @@ onBeforeUnmount(() => p.stopEditing())
         <button class="rayon" :class="{ on: !activeCategory }" @click="activeCat = null">
           <span>{{ t('list.all') }}</span><span class="muted small">{{ p.items.value.length || '' }}</span>
         </button>
-        <button v-for="c in p.categories.value" :key="c.id" class="rayon" :class="{ on: c.id === activeCategory?.id }" @click="activeCat = c.id">
+        <button v-for="c in p.walkCategories.value" :key="c.id" class="rayon" :class="{ on: c.id === activeCategory?.id }" @click="activeCat = c.id">
           <span>{{ p.name(c) }}</span><span class="muted small">{{ countByCat.get(c.id) || '' }}</span>
         </button>
       </aside>
@@ -113,8 +114,10 @@ onBeforeUnmount(() => p.stopEditing())
             <div class="row-name">
               <span :class="{ strike: it.done || it.missing }">{{ p.productName(it.productId) }}</span>
               <span v-if="it.missing" class="small accent"> · {{ t('store.missing') }}</span>
+              <span v-if="p.isMenuItem(it)" class="small muted"> · {{ it.note || t('menu.shopperChooses') }}</span>
             </div>
-            <QtyStepper :value="it.quantity" :disabled="p.readOnly.value" @dec="p.setQuantity(it, it.quantity - 1)" @inc="p.setQuantity(it, it.quantity + 1)" />
+            <button v-if="p.isMenuItem(it)" type="button" class="icon-btn" :aria-label="t('common.delete')" :disabled="p.readOnly.value" @click="p.setQuantity(it, 0)">×</button>
+            <QtyStepper v-else :value="it.quantity" :disabled="p.readOnly.value" @dec="p.setQuantity(it, it.quantity - 1)" @inc="p.setQuantity(it, it.quantity + 1)" />
           </div>
         </div>
 
@@ -137,6 +140,12 @@ onBeforeUnmount(() => p.stopEditing())
           </div>
         </div>
 
+        <div class="card menu-card">
+          <div class="card-title">{{ t('menu.name') }}</div>
+          <div class="muted small">{{ p.menuItem.value ? (p.menuItem.value.note || t('menu.shopperChooses')) : t('menu.help') }}</div>
+          <button v-if="!p.menuItem.value" class="btn btn-sm" :disabled="p.readOnly.value" @click="p.addMenu()">{{ t('list.addToList') }}</button>
+        </div>
+
         <h6>{{ t('list.templates') }}</h6>
         <div v-for="tpl in templates" :key="tpl.id" class="card">
           <div class="spread"><div class="card-title">{{ tpl.name }}</div><span class="muted small">{{ t('list.products', { n: tpl.lines.length }, tpl.lines.length) }}</span></div>
@@ -157,7 +166,7 @@ onBeforeUnmount(() => p.stopEditing())
       <form class="add-bar" @submit.prevent="add">
         <div class="chips cat-chips">
           <button type="button" class="chip" :aria-pressed="!activeCategory" @click="activeCat = null">{{ t('list.all') }}</button>
-          <button v-for="c in p.categories.value" :key="c.id" type="button" class="chip" :aria-pressed="c.id === activeCategory?.id" @click="activeCat = c.id">{{ p.name(c) }}</button>
+          <button v-for="c in p.walkCategories.value" :key="c.id" type="button" class="chip" :aria-pressed="c.id === activeCategory?.id" @click="activeCat = c.id">{{ p.name(c) }}</button>
         </div>
         <div class="add-row">
           <input ref="input" v-model="draft" class="input" list="product-names" :placeholder="placeholder" :disabled="p.readOnly.value" enterkeyhint="done">
@@ -173,6 +182,8 @@ onBeforeUnmount(() => p.stopEditing())
 
 <style scoped>
 .fav-strip { margin-top: 10px; }
+.menu-chip { border-style: dashed; }
+.menu-card { border-style: dashed; }
 .layout { display: block; }
 .rayons, .side, .desk-only, .desk-title { display: none; }
 .list { padding-bottom: 120px; }

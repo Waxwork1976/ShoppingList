@@ -8,6 +8,7 @@ const { t } = useI18n()
 const adding = ref(false)
 const newName = ref('')
 const input = ref<HTMLInputElement | null>(null)
+const ordering = ref(false)
 
 function count(id: string) {
   const pr = p.listProgress(id)
@@ -49,7 +50,11 @@ onMounted(() => { void p.refreshListCounts() })
       <button class="btn btn-primary">{{ t('common.add') }}</button>
       <button type="button" class="btn btn-ghost" @click="adding = false">{{ t('common.cancel') }}</button>
     </form>
-    <NuxtLink v-if="mode === 'list' && p.lists.value.length > 1" to="/reglages#listes" class="manage small muted">{{ t('lists.manage') }}</NuxtLink>
+    <div class="links">
+      <button type="button" class="link-btn small" :disabled="!p.view.value" @click="ordering = true">⇅ {{ t('walk.open') }}</button>
+      <NuxtLink v-if="mode === 'list' && p.lists.value.length > 1" to="/reglages#listes" class="small muted">{{ t('lists.manage') }}</NuxtLink>
+    </div>
+    <AisleOrderEditor v-model="ordering" />
   </div>
 </template>
 
@@ -66,5 +71,7 @@ onMounted(() => { void p.refreshListCounts() })
 .tab.add { border-style: dashed; font-weight: 600; }
 .add-form { display: flex; gap: 8px; }
 .add-form .input { flex: 1; min-width: 0; }
-.manage { align-self: flex-start; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.link-btn { border: 0; background: none; padding: 4px 0; font-weight: 700; color: var(--color-text); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.link-btn:disabled { opacity: .5; cursor: default; }
 </style>

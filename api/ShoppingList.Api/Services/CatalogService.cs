@@ -10,6 +10,8 @@ namespace ShoppingList.Api.Services;
 public sealed class CatalogService(Db db)
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    /// <summary>The list entry that leaves the meal to the shopper (same name as the website's MENU_PRODUCT_NAME).</summary>
+    public const string MenuProductName = "Menu du jour";
 
     public static Type TypeFor(string kind) => kind switch
     {
@@ -184,6 +186,8 @@ public sealed class CatalogService(Db db)
         var category = snapshot.Categories.FirstOrDefault(c => c.Id == categoryId) ?? snapshot.Categories.FirstOrDefault()
             ?? throw new ApiException(400, "no_category", "Create a category first.");
         var product = new Product { Id = Text.NewId(), Name = name.Trim(), CategoryId = category.Id };
+        // "Menu du jour" is a choice left to the shopper, not something kept at home.
+        if (key == Text.Normalize(MenuProductName)) product.Tracked = false;
         Validation.Catalog(product, snapshot);
         return (Product)await UpsertRawAsync(product, ct);
     }

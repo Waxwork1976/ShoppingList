@@ -225,5 +225,19 @@
     "new": "New list",
     "namePlaceholder": "List name (e.g. Coop, Migros)",
     "manage": "Rename or delete lists"
+  },
+  "walk": {
+    "open": "Walk order",
+    "title": "Walk order — {list}",
+    "help": "Put the aisles in the order you walk through this shop. Drag the ⠿ handle or use ↑ ↓.",
+    "drag": "Drag to move",
+    "reset": "Default order"
+  },
+  "menu": {
+    "name": "Menu of the day",
+    "help": "Let the shopper choose the meal.",
+    "shopperChooses": "the shopper chooses",
+    "yourChoice": "You choose the meal",
+    "placeholder": "What did you pick?"
   }
 }

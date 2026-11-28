@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.Azure.Cosmos;
+using Microsoft.Extensions.Logging;
 using ShoppingList.Api.Auth;
 using ShoppingList.Api.Data;
 using ShoppingList.Api.Logic;
@@ -7,7 +8,7 @@ using ShoppingList.Api.Models;
 
 namespace ShoppingList.Api.Services;
 
-public sealed class ListService(Db db, CatalogService catalog, SettingsService settings, TimeProvider clock)
+public sealed class ListService(Db db, CatalogService catalog, SettingsService settings, TimeProvider clock, ILogger<ListService> log)
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
@@ -61,6 +62,17 @@ public sealed class ListService(Db db, CatalogService catalog, SettingsService s
         Validation.Require(!string.IsNullOrWhiteSpace(name) && name.Length <= 80, "name_invalid", "List name is required (80 characters max).");
         var list = await EnsureWritableAsync(listId, user, ct);
         list.Name = name.Trim();
+        return await SaveListAsync(list, ct);
+    }
+
+    /// <summary>Sets this list's walk order through the shop. An empty order goes back to the default rayon order.</summary>
+    public async Task<ShoppingListDoc> SetAisleOrderAsync(string listId, List<string>? order, UserInfo user, CancellationToken ct = default)
+    {
+        var ids = (order ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).Select(id => id.Trim()).ToList();
+        Validation.Require(ids.Count <= 200 && ids.All(id => id.Length <= 64), "order_invalid", "The aisle order is too long.");
+        Validation.Require(ids.Distinct(StringComparer.Ordinal).Count() == ids.Count, "order_invalid", "An aisle appears twice in the order.");
+        var list = await EnsureWritableAsync(listId, user, ct);
+        list.AisleOrder = ids.Count == 0 ? null : ids;
         return await SaveListAsync(list, ct);
     }
 
@@ -171,6 +183,7 @@ public sealed class ListService(Db db, CatalogService catalog, SettingsService s
             }
             item.Quantity = q;
         }
+        Validation.Require(req.Note is null || req.Note.Length <= 200, "note_invalid", "The note is too long (200 characters max).");
         if (req.Note is not null) item.Note = req.Note.Length == 0 ? null : req.Note;
         if (req.Done is { } done) { item.Done = done; if (done) item.Missing = false; }
         if (req.Missing is { } missing) { item.Missing = missing; if (missing) item.Done = false; }
@@ -253,12 +266,28 @@ public sealed class ListService(Db db, CatalogService catalog, SettingsService s
         foreach (var i in plan.ToUpdate) await db.Lists.ReplaceItemAsync(i, i.Id, new PartitionKey(listId), cancellationToken: ct);
         foreach (var i in plan.ToDelete) await db.Lists.DeleteItemAsync<ListItemDoc>(i.Id, new PartitionKey(listId), cancellationToken: ct);
 
+        await RecordTripAsync(listId, user, plan, ct);
+
         list.Lock = null; // the trip is over, release the list
         var view = await TouchAndViewAsync(list, ct);
         return new FinishResult
         {
             Bought = plan.ToDelete.Count, Missing = plan.MissingCount, StockUpdated = plan.ProductsToUpdate.Count, View = view,
         };
+    }
+
+    /// <summary>Keeps what was bought as buying habits. Best effort: a failure here must not undo the finished trip.</summary>
+    private async Task RecordTripAsync(string listId, UserInfo user, FinishPlan plan, CancellationToken ct)
+    {
+        if (plan.ToDelete.Count == 0) return;
+        var trip = new TripDoc
+        {
+            Id = $"trip-{Text.NewId()}", ListId = listId, At = clock.GetUtcNow(), By = user.Name,
+            Bought = plan.ToDelete.Select(i => new TripLine { ProductId = i.ProductId, Quantity = i.Quantity, Note = i.Note }).ToList(),
+            Missing = plan.ToUpdate.Where(i => i.Missing).Select(i => i.ProductId).ToList(),
+        };
+        try { await db.Lists.CreateItemAsync(trip, new PartitionKey(listId), cancellationToken: ct); }
+        catch (CosmosException e) { log.LogWarning(e, "Could not record the shopping trip on {ListId}", listId); }
     }
 
     /// <summary>"Prévenir": leaves a message on the list that the other members see when they open it.</summary>

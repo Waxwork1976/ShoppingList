@@ -7,7 +7,7 @@ const { t } = useI18n()
 const confirming = ref(false)
 const finishing = ref(false)
 
-const sections = computed(() => groupByCategory(p.items.value, p.categories.value, p.categoryOfItem))
+const sections = computed(() => groupByCategory(p.items.value, p.walkCategories.value, p.categoryOfItem))
 const progress = computed(() => shopProgress(p.items.value))
 
 async function finish() {
@@ -41,7 +41,7 @@ onBeforeUnmount(() => p.stopEditing())
     </template>
 
     <div class="store">
-      <ListSwitcher v-if="p.lists.value.length > 1" mode="store" />
+      <ListSwitcher mode="store" />
       <ListBanners />
       <div v-if="!sections.length" class="empty">{{ t('store.empty') }}</div>
       <div v-for="s in sections" :key="s.category.id">
@@ -53,7 +53,16 @@ onBeforeUnmount(() => p.stopEditing())
           <div class="row-name">
             <span :class="{ strike: it.done || it.missing }">{{ p.productName(it.productId) }}</span>
             <span v-if="it.missing" class="missing-label">{{ t('store.missing') }}</span>
-            <span v-if="it.note" class="muted small">{{ it.note }}</span>
+            <template v-if="p.isMenuItem(it)">
+              <span class="muted small">{{ t('menu.yourChoice') }}</span>
+              <input
+                class="input menu-note" maxlength="200" :value="it.note ?? ''" :placeholder="t('menu.placeholder')"
+                :disabled="p.readOnly.value" enterkeyhint="done"
+                @change="p.setNote(it, ($event.target as HTMLInputElement).value)"
+                @keydown.enter="($event.target as HTMLInputElement).blur()"
+              >
+            </template>
+            <span v-else-if="it.note" class="muted small">{{ it.note }}</span>
           </div>
           <span class="qty" :class="{ strike: it.done || it.missing }">×{{ formatQty(it.quantity) }}</span>
           <button class="icon-btn miss" :class="{ on: it.missing }" :aria-pressed="it.missing" :aria-label="t('store.missing')" :disabled="p.readOnly.value" @click="p.toggle(it, 'missing')">
@@ -102,6 +111,8 @@ onBeforeUnmount(() => p.stopEditing())
 .box.on { background: var(--color-text); }
 .box.on svg { opacity: 1; }
 .row-name { display: flex; flex-direction: column; font-size: 16px; }
+.row-name { flex: 1; min-width: 0; }
+.menu-note { margin-top: 4px; min-height: 38px; font-size: 14px; }
 .missing-label { font-size: 12px; font-weight: 600; color: var(--color-accent-700); }
 .qty { font-family: var(--font-heading); font-weight: 800; font-size: 22px; }
 .miss { width: 36px; color: var(--color-neutral-500); }

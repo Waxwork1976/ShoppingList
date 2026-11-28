@@ -1,0 +1,85 @@
+<script setup lang="ts">
+// "Inventaire" — design 2a: stock at home, minimum, low items go to the list in one tap.
+import type { Product } from '~/types'
+import { groupByCategory, isLow, restockQuantity, stockPercent } from '~/utils/logic'
+
+const p = usePanier()
+const { t } = useI18n()
+
+const tracked = computed(() => p.products.value.filter(x => x.tracked))
+const low = computed(() => tracked.value.filter(isLow))
+const lowNotOnList = computed(() => low.value.filter(x => !p.itemByProduct.value.has(x.id)))
+const sections = computed(() => groupByCategory(tracked.value, p.categories.value, x => x.categoryId))
+const factor = computed(() => p.settings.value?.restockFactor ?? 2)
+
+function status(x: Product) {
+  if (x.stock <= 0) return t('inventory.empty')
+  if (isLow(x)) return t('inventory.low', { min: x.min })
+  return t('inventory.ok')
+}
+
+onMounted(() => p.startEditing())
+onBeforeUnmount(() => p.stopEditing())
+</script>
+
+<template>
+  <AppShell :title="t('inventory.title')">
+    <section class="hero">
+      <div class="counter">
+        <span class="big">{{ low.length }}</span>
+        <span class="label">{{ t('inventory.soon1') }}<br>{{ t('inventory.soon2') }}</span>
+      </div>
+      <button v-if="lowNotOnList.length" class="btn btn-primary btn-block" :disabled="p.readOnly.value" @click="p.restockLow()">
+        <span>{{ t('inventory.addAll') }}</span><span>→</span>
+      </button>
+      <div v-else-if="!low.length" class="muted">{{ t('inventory.allOk') }}</div>
+      <NuxtLink to="/placard" class="btn btn-block"><span>{{ t('cupboard.title') }}</span><span>→</span></NuxtLink>
+    </section>
+
+    <ListBanners />
+
+    <div v-if="!tracked.length" class="empty">{{ t('inventory.none') }} <NuxtLink to="/reglages#produits">{{ t('tabs.settings') }}</NuxtLink></div>
+
+    <div v-for="s in sections" :key="s.category.id">
+      <div class="section-head"><h6>{{ p.name(s.category) }}</h6></div>
+      <div v-for="x in s.items" :key="x.id" class="inv-row">
+        <div class="inv-main">
+          <div class="inv-name">{{ p.name(x) }}</div>
+          <div class="small" :class="isLow(x) ? 'accent' : 'muted'">{{ status(x) }}</div>
+          <div class="bar"><span :style="{ width: stockPercent(x) + '%', background: isLow(x) ? 'var(--color-accent)' : 'var(--color-neutral-600)' }" /></div>
+        </div>
+        <div class="inv-min">
+          <span class="label">{{ t('inventory.minimum') }}</span>
+          <QtyStepper small :value="x.min" @dec="p.setStock(x, { min: x.min - 1 })" @inc="p.setStock(x, { min: x.min + 1 })" />
+        </div>
+        <QtyStepper :value="x.stock" @dec="p.setStock(x, { stock: x.stock - 1 })" @inc="p.setStock(x, { stock: x.stock + 1 })" />
+        <div class="inv-action">
+          <span v-if="p.itemByProduct.value.has(x.id)" class="small muted">{{ t('inventory.onList', { n: p.itemByProduct.value.get(x.id)!.quantity }) }}</span>
+          <button v-else-if="isLow(x)" class="btn btn-sm" :disabled="p.readOnly.value" @click="p.increment(x.id, restockQuantity(x, factor))">
+            {{ t('inventory.toList', { n: restockQuantity(x, factor) }) }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </AppShell>
+</template>
+
+<style scoped>
+.hero { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; }
+.counter { display: flex; align-items: flex-end; gap: 12px; }
+.big { font-family: var(--font-heading); font-weight: 800; font-size: 72px; line-height: .8; color: var(--color-accent); }
+.label { font-size: 14px; line-height: 1.2; }
+.inv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-divider); }
+.inv-main { display: flex; flex-direction: column; gap: 4px; }
+.inv-name { font-size: 15px; }
+.inv-min { display: none; }
+.inv-action { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.inv-action:empty { display: none; }
+@media (min-width: 900px) {
+  .inv-row { grid-template-columns: minmax(0, 1fr) auto auto 160px; }
+  .inv-min { display: flex; align-items: center; gap: 8px; }
+  .inv-min .label { font-size: 11px; color: var(--color-neutral-600); text-transform: uppercase; letter-spacing: .06em; }
+  .inv-action { grid-column: auto; }
+  .inv-action:empty { display: block; }
+}
+</style>

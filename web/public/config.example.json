@@ -1,0 +1,7 @@
+{
+  "apiBaseUrl": "http://localhost:7071/api",
+  "clientId": "<entra-app-client-id>",
+  "authority": "https://login.microsoftonline.com/common",
+  "scopes": ["api://<entra-app-client-id>/Lists.ReadWrite"],
+  "redirectUri": "http://localhost:3000/"
+}

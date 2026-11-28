@@ -1,0 +1,10 @@
+{
+  "name": "Panier",
+  "short_name": "Panier",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121c22",
+  "theme_color": "#121c22",
+  "lang": "fr",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

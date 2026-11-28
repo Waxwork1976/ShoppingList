@@ -13,6 +13,7 @@ node_modules/
 .output/
 .data/
 dist/
+web/dist
 web/public/config.json
 
 # OS / editors

@@ -1,0 +1,67 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: What to deploy
+        type: choice
+        options: [all, infra, api, web]
+        default: all
+
+permissions:
+  id-token: write   # OIDC sign-in to Azure, no secrets stored in GitHub
+  contents: read
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Sign in to Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy
+        shell: pwsh
+        run: |
+          ./infra/deploy.ps1 `
+            -ResourceGroup '${{ vars.AZURE_RESOURCE_GROUP }}' `
+            -Location '${{ vars.AZURE_LOCATION }}' `
+            -AiLocation '${{ vars.AZURE_AI_LOCATION }}' `
+            -NamePrefix '${{ vars.NAME_PREFIX }}' `
+            -AuthClientId '${{ vars.AUTH_CLIENT_ID }}' `
+            -AllowedUsers '${{ vars.ALLOWED_USERS }}' `
+            -AllowedTenants '${{ vars.ALLOWED_TENANTS }}' `
+            -CosmosFreeTier ('${{ vars.COSMOS_FREE_TIER }}' -ne 'false') `
+            -AiModelName '${{ vars.AI_MODEL_NAME || 'gpt-5-nano' }}' `
+            -AiModelVersion '${{ vars.AI_MODEL_VERSION || '2025-08-07' }}' `
+            -AiDeploymentSku '${{ vars.AI_DEPLOYMENT_SKU || 'GlobalStandard' }}' `
+            -DeployerPrincipalId '${{ vars.AZURE_PRINCIPAL_ID }}' `
+            -Only '${{ inputs.only || 'all' }}'

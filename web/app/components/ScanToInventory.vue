@@ -1,0 +1,181 @@
+<script setup lang="ts">
+// Scan a product to put it in the inventory:
+// - known barcode: +1 in stock (and the product joins the inventory if it was not in it);
+// - unknown barcode: create the product (name suggested by Open Food Facts) or attach the code to an existing one.
+import type { BarcodeLookup, Product } from '~/types'
+
+const open = defineModel<boolean>({ required: true })
+const p = usePanier()
+const { t } = useI18n()
+
+const step = ref<'scan' | 'looking' | 'known' | 'new'>('scan')
+const lookup = ref<BarcodeLookup | null>(null)
+const productId = ref<string | null>(null)
+const added = ref(0)
+const saving = ref(false)
+
+// "new" form
+const mode = ref<'create' | 'attach'>('create')
+const name = ref('')
+const categoryId = ref('')
+const stock = ref(1)
+const attachTo = ref('')
+const keepPhoto = ref(true)
+const photoUrl = computed(() => lookup.value?.suggestion?.imageUrl ?? null)
+// When attaching to an existing product, its own photo is kept.
+const photoApplies = computed(() => !!photoUrl.value && (mode.value === 'create' || !p.productById.value.get(attachTo.value)?.imageUrl))
+
+async function photoToSave(): Promise<string | undefined> {
+  return keepPhoto.value && photoApplies.value && photoUrl.value ? await p.importImage(photoUrl.value) : undefined
+}
+
+const product = computed(() => (productId.value ? p.productById.value.get(productId.value) : undefined))
+const choices = computed(() => [...p.products.value].sort((a, b) => p.name(a).localeCompare(p.name(b))))
+
+watch(open, v => { if (v) reset() })
+function reset() {
+  step.value = 'scan'
+  lookup.value = null
+  productId.value = null
+  added.value = 0
+}
+
+async function onDetected(code: string) {
+  step.value = 'looking'
+  const r = await p.lookupBarcode(code)
+  if (!r) { step.value = 'scan'; return }
+  lookup.value = r
+  if (r.product) {
+    productId.value = r.product.id
+    const current = p.productById.value.get(r.product.id) ?? r.product
+    await p.setStock(current, { tracked: true, stock: current.stock + 1 })
+    added.value = 1
+    step.value = 'known'
+    return
+  }
+  mode.value = 'create'
+  name.value = r.suggestion?.name ?? ''
+  categoryId.value = p.walkCategories.value[0]?.id ?? p.categories.value[0]?.id ?? ''
+  stock.value = 1
+  attachTo.value = ''
+  keepPhoto.value = true
+  step.value = 'new'
+}
+
+async function adjust(by: number) {
+  const x = product.value
+  if (!x || x.stock + by < 0) return
+  await p.setStock(x, { stock: x.stock + by })
+  added.value += by
+}
+
+async function saveNew() {
+  const code = lookup.value?.code
+  if (!code) return
+  saving.value = true
+  const imageUrl = await photoToSave()
+  let saved: Product | undefined
+  if (mode.value === 'create') {
+    const order = Math.max(0, ...p.catalog.value.products.map(x => x.order)) + 1
+    saved = await p.saveCatalog<Product>({
+      id: '', kind: 'product', name: name.value.trim(), order, translations: {}, categoryId: categoryId.value,
+      unitId: p.catalog.value.units[0]?.id ?? null, defaultQuantity: 1, starred: false, archived: false,
+      tracked: true, stock: Math.max(0, stock.value), min: 0, barcodes: [code], imageUrl: imageUrl ?? null,
+    })
+  }
+  else {
+    const target = p.productById.value.get(attachTo.value)
+    if (target) {
+      saved = await p.saveCatalog<Product>({
+        ...target, barcodes: [...(target.barcodes ?? []), code], tracked: true, stock: target.stock + Math.max(0, stock.value),
+        imageUrl: target.imageUrl || imageUrl || null,
+      })
+    }
+  }
+  saving.value = false
+  if (saved) {
+    productId.value = saved.id
+    added.value = Math.max(0, stock.value)
+    step.value = 'known'
+  }
+}
+</script>
+
+<template>
+  <div v-if="open" class="dialog-backdrop" @click.self="open = false">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <div class="spread">
+        <h2>{{ t('scan.title') }}</h2>
+        <button type="button" class="icon-btn" :aria-label="t('common.close')" @click="open = false">×</button>
+      </div>
+
+      <BarcodeScanner v-if="step === 'scan'" @detected="onDetected" />
+
+      <div v-else-if="step === 'looking'" class="muted">{{ t('scan.looking') }}</div>
+
+      <!-- Known product: its stock went up -->
+      <template v-else-if="step === 'known' && product">
+        <div class="card found">
+          <img v-if="product.imageUrl" :src="product.imageUrl" alt="" class="found-photo">
+          <div class="card-title">{{ p.name(product) }}</div>
+          <div class="muted small">{{ p.name(p.categoryById.value.get(product.categoryId)) }} · {{ t('scan.code', { code: lookup?.code }) }}</div>
+          <div class="spread stock">
+            <span>{{ t('settings.stock') }}<template v-if="added"> <strong class="accent">(+{{ added }})</strong></template></span>
+            <QtyStepper :value="product.stock" @dec="adjust(-1)" @inc="adjust(1)" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn" @click="open = false">{{ t('scan.done') }}</button>
+          <button type="button" class="btn btn-primary" @click="reset">{{ t('scan.next') }}</button>
+        </div>
+      </template>
+
+      <!-- Unknown barcode: create the product or attach the code to an existing one -->
+      <form v-else-if="step === 'new'" class="stack" @submit.prevent="saveNew">
+        <div class="muted small">
+          {{ t('scan.code', { code: lookup?.code }) }} ·
+          <template v-if="lookup?.suggestion">{{ t('scan.foundOn', { source: lookup.suggestion.source }) }}<template v-if="lookup.suggestion.brand"> · {{ lookup.suggestion.brand }}</template></template>
+          <template v-else>{{ t('scan.unknown') }}</template>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" :aria-pressed="mode === 'create'" @click="mode = 'create'">{{ t('scan.create') }}</button>
+          <button type="button" class="chip" :aria-pressed="mode === 'attach'" @click="mode = 'attach'">{{ t('scan.attach') }}</button>
+        </div>
+        <template v-if="mode === 'create'">
+          <div class="field"><label>{{ t('settings.name') }}</label><input v-model="name" class="input" required maxlength="120"></div>
+          <div class="field">
+            <label>{{ t('settings.category') }}</label>
+            <select v-model="categoryId" class="input" required>
+              <option v-for="c in p.walkCategories.value" :key="c.id" :value="c.id">{{ p.name(c) }}</option>
+            </select>
+          </div>
+        </template>
+        <div v-else class="field">
+          <label>{{ t('scan.attachTo') }}</label>
+          <select v-model="attachTo" class="input" required>
+            <option value="" disabled>{{ t('scan.choose') }}</option>
+            <option v-for="x in choices" :key="x.id" :value="x.id">{{ p.name(x) }}</option>
+          </select>
+        </div>
+        <label v-if="photoApplies" class="check photo-choice">
+          <input v-model="keepPhoto" type="checkbox">
+          <img :src="photoUrl!" alt="" class="photo" referrerpolicy="no-referrer">
+          <span>{{ t('scan.keepPhoto') }}</span>
+        </label>
+        <div class="field"><label>{{ t('scan.quantity') }}</label><input v-model.number="stock" class="input" type="number" min="0" step="1" required></div>
+        <div class="grid-2">
+          <button type="button" class="btn" @click="reset">{{ t('scan.rescan') }}</button>
+          <button class="btn btn-primary" :disabled="saving">{{ t('common.save') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.found { display: flex; flex-direction: column; gap: 6px; }
+.stock { align-items: center; margin-top: 6px; }
+.photo-choice { display: flex; align-items: center; gap: 10px; }
+.photo { width: 64px; height: 64px; object-fit: contain; background: #fff; border: 1px solid var(--color-divider); }
+.found-photo { width: 72px; height: 72px; object-fit: contain; background: #fff; border: 1px solid var(--color-divider); }
+</style>

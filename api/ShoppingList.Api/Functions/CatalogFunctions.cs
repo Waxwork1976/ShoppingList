@@ -8,8 +8,13 @@ using ShoppingList.Api.Services;
 namespace ShoppingList.Api.Functions;
 
 /// <summary>Configurable reference data: categories (rayons), products, units and favourite lists.</summary>
-public sealed class CatalogFunctions(CatalogService catalog, ImageService images)
+public sealed class CatalogFunctions(CatalogService catalog, ImageService images, BarcodeService barcodes)
 {
+    /// <summary>A scanned barcode: the catalog product carrying it, or a name suggestion from Open Food Facts.</summary>
+    [Function("BarcodeLookup")]
+    public Task<IActionResult> Barcode([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "barcode/{code}")] HttpRequest req, string code, FunctionContext ctx) =>
+        Api.Run(async () => await barcodes.LookupAsync(code, ctx.CancellationToken));
+
     [Function("CatalogList")]
     public Task<IActionResult> List([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "catalog/{kind}")] HttpRequest req, string kind, FunctionContext ctx) =>
         Api.Run(async () => await catalog.ListAsync(kind, ctx.CancellationToken));
@@ -45,6 +50,11 @@ public sealed class CatalogFunctions(CatalogService catalog, ImageService images
     [Function("ProductStock")]
     public Task<IActionResult> Stock([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "catalog/product/{id}/stock")] HttpRequest req, string id, FunctionContext ctx) =>
         Api.Run(async () => await catalog.UpdateStockAsync(id, await Api.Body<StockRequest>(req), ctx.CancellationToken));
+
+    /// <summary>Copies an Open Food Facts product photo (found by a barcode scan) into the images container.</summary>
+    [Function("ImageImport")]
+    public Task<IActionResult> ImportImage([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "images/import")] HttpRequest req, FunctionContext ctx) =>
+        Api.Run(async () => await images.ImportAsync(await Api.Body<ImportImageRequest>(req), ctx.CancellationToken));
 
     [Function("ImageUploadUrl")]
     public Task<IActionResult> UploadUrl([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "images/upload-url")] HttpRequest req, FunctionContext ctx) =>

@@ -8,7 +8,8 @@
     "ok": "OK",
     "less": "Moins",
     "more": "Plus",
-    "favorite": "Favori"
+    "favorite": "Favori",
+    "close": "Fermer"
   },
   "boot": {
     "configTitle": "Configuration manquante",
@@ -96,7 +97,11 @@
     "toList": "+{n} à la liste",
     "onList": "Sur la liste ×{n}",
     "untracked": "{n} produit n’est pas encore dans l’inventaire. | {n} produit n’est pas encore dans l’inventaire. | {n} produits ne sont pas encore dans l’inventaire.",
-    "trackAll": "Les ajouter"
+    "trackAll": "Les ajouter",
+    "search": "Chercher un produit",
+    "noMatch": "Aucun produit ne correspond.",
+    "notTracked": "pas dans l’inventaire",
+    "track": "Ajouter à l’inventaire"
   },
   "cupboard": {
     "title": "Tour du placard",
@@ -209,7 +214,9 @@
     "ai_not_configured": "Le modèle IA n’est pas configuré.",
     "page_too_large": "La page est trop volumineuse.",
     "type_invalid": "Format d’image non pris en charge.",
-    "not_household": "Ce compte n’a pas accès."
+    "not_household": "Ce compte n’a pas accès.",
+    "barcode_taken": "Ce code-barres appartient déjà à un autre produit.",
+    "barcode_invalid": "Un code-barres compte 6 à 14 chiffres."
   },
   "products": {
     "title": "Produits",
@@ -218,7 +225,9 @@
     "archived": "Archivés",
     "restore": "Restaurer",
     "none": "Aucun produit ici. Ajoutez-en un.",
-    "noneArchived": "Aucun produit archivé."
+    "noneArchived": "Aucun produit archivé.",
+    "barcodes": "Codes-barres",
+    "barcodesHelp": "Ajoutés en scannant depuis l’inventaire, séparés par des virgules"
   },
   "lists": {
     "label": "Listes",
@@ -239,5 +248,28 @@
     "shopperChooses": "au choix de qui fait les courses",
     "yourChoice": "À vous de choisir le repas",
     "placeholder": "Qu’avez-vous choisi ?"
+  },
+  "scan": {
+    "button": "Scanner",
+    "title": "Scanner un produit",
+    "help": "Visez le code-barres (ou le QR code) de l’emballage. Vous pouvez aussi taper les chiffres sous le code-barres.",
+    "typeCode": "Chiffres du code-barres",
+    "starting": "Ouverture de la caméra…",
+    "denied": "L’accès à la caméra est refusé. Autorisez-le dans les réglages du navigateur, ou tapez le code ci-dessous.",
+    "noCamera": "Aucune caméra disponible. Tapez le code ci-dessous.",
+    "looking": "Recherche du produit…",
+    "code": "code {code}",
+    "foundOn": "trouvé sur {source}",
+    "unknown": "produit inconnu, donnez-lui un nom",
+    "create": "Nouveau produit",
+    "attach": "Produit existant",
+    "attachTo": "Ce code-barres correspond à",
+    "choose": "Choisir un produit…",
+    "quantity": "Quantité à ajouter au stock",
+    "rescan": "Rescanner",
+    "next": "Scanner le suivant",
+    "done": "Terminé",
+    "keepPhoto": "Enregistrer cette photo avec le produit",
+    "photoFailed": "La photo n’a pas pu être copiée ; le produit est enregistré sans photo."
   }
 }

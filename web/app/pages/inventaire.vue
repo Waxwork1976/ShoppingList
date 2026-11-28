@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // "Inventaire" — design 2a: stock at home, minimum, low items go to the list in one tap.
 import type { Product } from '~/types'
-import { groupByCategory, isLow, restockQuantity, stockPercent } from '~/utils/logic'
+import { groupByCategory, isLow, normalize, restockQuantity, stockPercent } from '~/utils/logic'
 
 const p = usePanier()
 const { t } = useI18n()
@@ -9,7 +9,16 @@ const { t } = useI18n()
 const tracked = computed(() => p.products.value.filter(x => x.tracked))
 const low = computed(() => tracked.value.filter(isLow))
 const lowNotOnList = computed(() => low.value.filter(x => !p.itemByProduct.value.has(x.id)))
-const sections = computed(() => groupByCategory(tracked.value, p.categories.value, x => x.categoryId))
+
+// Search: accent- and case-insensitive, on the shown name and the French name.
+const search = ref('')
+const scanning = ref(false)
+const query = computed(() => normalize(search.value))
+const matches = (x: Product) => !query.value || normalize(p.name(x)).includes(query.value) || normalize(x.name).includes(query.value)
+const shown = computed(() => tracked.value.filter(matches))
+// Products found by the search but not in the inventory can be added from here.
+const untrackedFound = computed(() => (query.value ? p.products.value.filter(x => !x.tracked && matches(x)) : []))
+const sections = computed(() => groupByCategory(shown.value, p.categories.value, x => x.categoryId))
 const factor = computed(() => p.settings.value?.restockFactor ?? 2)
 // Products are in the inventory by default; older ones may not be yet.
 const untracked = computed(() => p.products.value.filter(x => !x.tracked))
@@ -53,6 +62,23 @@ onBeforeUnmount(() => p.stopEditing())
 
     <div v-if="!tracked.length" class="empty">{{ t('inventory.none') }} <NuxtLink to="/produits">{{ t('tabs.products') }}</NuxtLink></div>
 
+    <div class="search">
+      <input v-model="search" class="input" type="search" :placeholder="t('inventory.search')" :aria-label="t('inventory.search')" enterkeyhint="search">
+      <button v-if="search" type="button" class="btn btn-ghost" @click="search = ''">{{ t('common.cancel') }}</button>
+      <button type="button" class="btn btn-primary" @click="scanning = true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8" /></svg>
+        <span>{{ t('scan.button') }}</span>
+      </button>
+    </div>
+    <ScanToInventory v-model="scanning" />
+
+    <div v-if="query && !shown.length && !untrackedFound.length" class="empty">{{ t('inventory.noMatch') }}</div>
+
+    <div v-for="x in untrackedFound" :key="x.id" class="row untracked-row">
+      <div class="row-name">{{ p.name(x) }} <span class="muted small">· {{ t('inventory.notTracked') }}</span></div>
+      <button class="btn btn-sm" @click="p.setStock(x, { tracked: true })">{{ t('inventory.track') }}</button>
+    </div>
+
     <div v-for="s in sections" :key="s.category.id">
       <div class="section-head"><h6>{{ p.name(s.category) }}</h6></div>
       <div v-for="x in s.items" :key="x.id" class="inv-row">
@@ -82,6 +108,12 @@ onBeforeUnmount(() => p.stopEditing())
 .counter { display: flex; align-items: flex-end; gap: 12px; }
 .big { font-family: var(--font-heading); font-weight: 800; font-size: 72px; line-height: .8; color: var(--color-accent); }
 .label { font-size: 14px; line-height: 1.2; }
+.search {
+  position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; padding: 10px 0;
+  background: var(--color-bg); border-bottom: 2px solid var(--color-divider);
+}
+.search .input { flex: 1; min-width: 0; min-height: 44px; }
+.untracked-row { gap: 12px; }
 .track-all { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .inv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-divider); }
 .inv-main { display: flex; flex-direction: column; gap: 4px; }

@@ -50,6 +50,20 @@ builder.Services.AddHttpClient(PromoService.HttpClientName, c =>
     c.DefaultRequestHeaders.AcceptLanguage.ParseAdd("fr-FR,fr;q=0.9,en;q=0.5");
 }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
+// Open Food Facts asks API clients to identify themselves with a User-Agent (no personal data here).
+builder.Services.AddHttpClient(BarcodeService.HttpClientName, c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(8);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("PanierShoppingList/1.0 (household shopping list)");
+});
+
+// Photo copies from Open Food Facts: no redirects, so only the checked image host is ever contacted.
+builder.Services.AddHttpClient(ImageService.ImportHttpClientName, c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(15);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("PanierShoppingList/1.0 (household shopping list)");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+
 builder.Services.AddSingleton<ITokenValidator, EntraTokenValidator>();
 builder.Services.AddSingleton<SettingsService>();
 builder.Services.AddSingleton<AccessService>();
@@ -57,5 +71,6 @@ builder.Services.AddSingleton<CatalogService>();
 builder.Services.AddSingleton<ListService>();
 builder.Services.AddSingleton<PromoService>();
 builder.Services.AddSingleton<ImageService>();
+builder.Services.AddSingleton<BarcodeService>();
 
 builder.Build().Run();

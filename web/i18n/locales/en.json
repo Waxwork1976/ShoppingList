@@ -8,7 +8,8 @@
     "ok": "OK",
     "less": "Less",
     "more": "More",
-    "favorite": "Favourite"
+    "favorite": "Favourite",
+    "close": "Close"
   },
   "boot": {
     "configTitle": "Configuration missing",
@@ -96,7 +97,11 @@
     "toList": "+{n} to the list",
     "onList": "On the list ×{n}",
     "untracked": "{n} product is not in the inventory yet. | {n} product is not in the inventory yet. | {n} products are not in the inventory yet.",
-    "trackAll": "Add them"
+    "trackAll": "Add them",
+    "search": "Search a product",
+    "noMatch": "No product matches.",
+    "notTracked": "not in the inventory",
+    "track": "Add to inventory"
   },
   "cupboard": {
     "title": "Cupboard check",
@@ -209,7 +214,9 @@
     "ai_not_configured": "The AI model is not configured.",
     "page_too_large": "The page is too large.",
     "type_invalid": "Image format not supported.",
-    "not_household": "This account has no access."
+    "not_household": "This account has no access.",
+    "barcode_taken": "This barcode already belongs to another product.",
+    "barcode_invalid": "A barcode is 6 to 14 digits."
   },
   "products": {
     "title": "Products",
@@ -218,7 +225,9 @@
     "archived": "Archived",
     "restore": "Restore",
     "none": "No products here. Add one.",
-    "noneArchived": "No archived products."
+    "noneArchived": "No archived products.",
+    "barcodes": "Barcodes",
+    "barcodesHelp": "Added by scanning from the inventory, separated by commas"
   },
   "lists": {
     "label": "Lists",
@@ -239,5 +248,28 @@
     "shopperChooses": "the shopper chooses",
     "yourChoice": "You choose the meal",
     "placeholder": "What did you pick?"
+  },
+  "scan": {
+    "button": "Scan",
+    "title": "Scan a product",
+    "help": "Aim at the barcode (or QR code) on the packaging. You can also type the digits under the barcode.",
+    "typeCode": "Barcode digits",
+    "starting": "Opening the camera…",
+    "denied": "Camera access is blocked. Allow it in the browser settings, or type the code below.",
+    "noCamera": "No camera available. Type the code below.",
+    "looking": "Looking up the product…",
+    "code": "code {code}",
+    "foundOn": "found on {source}",
+    "unknown": "unknown product, give it a name",
+    "create": "New product",
+    "attach": "Existing product",
+    "attachTo": "This barcode is",
+    "choose": "Choose a product…",
+    "quantity": "Quantity to add to the stock",
+    "rescan": "Scan again",
+    "next": "Scan the next one",
+    "done": "Done",
+    "keepPhoto": "Save this photo with the product",
+    "photoFailed": "The photo could not be copied; the product is saved without it."
   }
 }

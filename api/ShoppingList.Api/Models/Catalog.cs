@@ -54,6 +54,8 @@ public sealed class Product : CatalogDoc
     [JsonPropertyName("tracked")] public bool Tracked { get; set; } = true;
     [JsonPropertyName("stock")] public decimal Stock { get; set; }
     [JsonPropertyName("min")] public decimal Min { get; set; }
+    /// <summary>EAN/UPC codes printed on the packaging; scanning one finds this product.</summary>
+    [JsonPropertyName("barcodes")] public List<string> Barcodes { get; set; } = [];
 }
 
 /// <summary>A favourite list ("Semaine", "Apéro") added to the current list in one tap.</summary>

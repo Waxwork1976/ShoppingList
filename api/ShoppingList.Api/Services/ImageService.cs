@@ -5,9 +5,51 @@ using ShoppingList.Api.Models;
 
 namespace ShoppingList.Api.Services;
 
-/// <summary>Hands out short-lived, write-only SAS URLs so the browser uploads product photos straight to Blob Storage.</summary>
-public sealed class ImageService(BlobServiceClient blobs, AppOptions options, TimeProvider clock)
+/// <summary>
+/// Product photos in Blob Storage: short-lived, write-only SAS URLs for the browser to upload its own photos,
+/// and server-side copies of Open Food Facts photos found by a barcode scan.
+/// </summary>
+public sealed class ImageService(BlobServiceClient blobs, AppOptions options, TimeProvider clock, IHttpClientFactory httpFactory)
 {
+    public const string ImportHttpClientName = "image-import";
+    private const int MaxImportBytes = 2 * 1024 * 1024;
+
+    /// <summary>Only Open Food Facts photo hosts: the address comes from the browser, so nothing else may be fetched.</summary>
+    public static bool IsImportable(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.IsDefaultPort &&
+        (u.Host == "images.openfoodfacts.org" || u.Host == "static.openfoodfacts.org");
+
+    /// <summary>Copies an Open Food Facts product photo into the images container and returns its address.</summary>
+    public async Task<ImportImageResponse> ImportAsync(ImportImageRequest req, CancellationToken ct = default)
+    {
+        Validation.Require(IsImportable(req.Url), "image_source_invalid", "Only Open Food Facts photos can be imported.");
+        var http = httpFactory.CreateClient(ImportHttpClientName);
+        using var res = await http.GetAsync(req.Url, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!res.IsSuccessStatusCode) throw new ApiException(502, "image_download_failed", "The photo could not be downloaded.");
+        var type = res.Content.Headers.ContentType?.MediaType ?? "";
+        Validation.Require(Extensions.TryGetValue(type, out var ext), "type_invalid", "The photo is not a JPEG, PNG, WebP, GIF or AVIF image.");
+        Validation.Require(res.Content.Headers.ContentLength is null or <= MaxImportBytes, "image_too_large", "The photo is too large.");
+
+        await using var source = await res.Content.ReadAsStreamAsync(ct);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await source.ReadAsync(chunk, ct)) > 0)
+        {
+            buffer.Write(chunk, 0, read);
+            Validation.Require(buffer.Length <= MaxImportBytes, "image_too_large", "The photo is too large.");
+        }
+        buffer.Position = 0;
+
+        var now = clock.GetUtcNow();
+        var blob = blobs.GetBlobContainerClient(options.ImagesContainer).GetBlobClient($"products/{now:yyyyMM}/{Guid.NewGuid():n}{ext}");
+        await blob.UploadAsync(buffer, new Azure.Storage.Blobs.Models.BlobUploadOptions
+        {
+            HttpHeaders = new Azure.Storage.Blobs.Models.BlobHttpHeaders { ContentType = type, CacheControl = "public, max-age=31536000, immutable" },
+        }, ct);
+        return new ImportImageResponse(blob.Uri.ToString());
+    }
+
     private static readonly Dictionary<string, string> Extensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ["image/jpeg"] = ".jpg", ["image/png"] = ".png", ["image/webp"] = ".webp", ["image/gif"] = ".gif", ["image/avif"] = ".avif",

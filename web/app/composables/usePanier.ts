@@ -1,5 +1,5 @@
 import type {
-  AppSettings, Bootstrap, Catalog, CatalogDoc, Category, FinishResult, ListItem, ListView, Me, Product, PromoView,
+  AppSettings, BarcodeLookup, Bootstrap, Catalog, CatalogDoc, Category, FinishResult, ListItem, ListView, Me, Product, PromoView,
   ShoppingList, Template,
 } from '~/types'
 import { isLockedByOther, isMenuProduct, localName, MENU_PRODUCT_NAME, orderCategories, shopProgress } from '~/utils/logic'
@@ -276,6 +276,12 @@ export function usePanier() {
     catch (e) { replaceProduct(p); handleError(e) }
   }
 
+  /** A scanned code: the catalog product carrying it, or a name suggestion from Open Food Facts. */
+  async function lookupBarcode(code: string): Promise<BarcodeLookup | undefined> {
+    try { return await api.get<BarcodeLookup>(`/barcode/${encodeURIComponent(code)}`) }
+    catch (e) { handleError(e) }
+  }
+
   async function toggleStar(p: Product) {
     await saveCatalog({ ...p, starred: !p.starred }, true)
   }
@@ -319,6 +325,12 @@ export function usePanier() {
       return blobUrl
     }
     catch (e) { handleError(e) }
+  }
+
+  /** Copies an Open Food Facts photo into our storage. A failure only means "no photo": saving goes on. */
+  async function importImage(url: string): Promise<string | undefined> {
+    try { return (await api.post<{ blobUrl: string }>('/images/import', { url })).blobUrl }
+    catch { notify(t('scan.photoFailed')); return undefined }
   }
 
   // ---- lists management ----
@@ -396,7 +408,7 @@ export function usePanier() {
     name, productName, categoryOfItem,
     load, refreshList, selectList, refreshListCounts, listProgress, startEditing, stopEditing, startWatching, stopTimers,
     setQuantity, increment, decrement, addByName, toggle, menuProduct, menuItem, isMenuItem, addMenu, setNote, addTemplate, restockLow, finishShopping, sendNotice,
-    reloadCatalog, setStock, toggleStar, saveCatalog, deleteCatalog, saveSettings, uploadImage,
+    reloadCatalog, setStock, lookupBarcode, toggleStar, saveCatalog, deleteCatalog, saveSettings, uploadImage, importImage,
     createList, renameList, deleteList, setAisleOrder, loadPromos, analysePromos, refreshPromos, notify, handleError,
   }
 }

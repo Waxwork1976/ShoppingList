@@ -20,6 +20,13 @@ public static class Validation
                 }
                 Require(p.Stock >= 0 && p.Min >= 0, "stock_negative", "Stock and minimum cannot be negative.");
                 Require(p.DefaultQuantity > 0, "quantity_invalid", "Default quantity must be positive.");
+                p.Barcodes = (p.Barcodes ?? []).Select(b => b.Trim()).Where(b => b.Length > 0).Distinct().ToList();
+                Require(p.Barcodes.Count <= 20 && p.Barcodes.All(IsBarcode), "barcode_invalid", "A barcode is 6 to 14 digits.");
+                if (catalog is not null)
+                {
+                    var other = catalog.Products.FirstOrDefault(x => x.Id != p.Id && !x.Archived && (x.Barcodes ?? []).Intersect(p.Barcodes).Any());
+                    Require(other is null, "barcode_taken", $"This barcode already belongs to \"{other?.Name}\".");
+                }
                 break;
             case Template t:
                 Require(t.Lines.All(l => l.Quantity > 0), "quantity_invalid", "Quantities must be positive.");
@@ -50,6 +57,10 @@ public static class Validation
         Require(!uri!.IsLoopback && uri.HostNameType == UriHostNameType.Dns, "url_invalid", "The address must be a public website.");
         return uri;
     }
+
+    /// <summary>EAN-8, EAN-13, UPC-A/E, GTIN-14 and in-store codes: digits only, 6 to 14 of them.</summary>
+    public static bool IsBarcode(string? code) =>
+        code is { Length: >= 6 and <= 14 } && code.All(char.IsAsciiDigit);
 
     public static void Require(bool condition, string code, string message)
     {

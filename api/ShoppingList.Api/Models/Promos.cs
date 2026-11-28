@@ -44,4 +44,6 @@ public sealed class PromoView
 public sealed record AnalyseRequest(string Url, string? StoreName);
 public sealed record UploadUrlRequest(string FileName, string ContentType);
 public sealed record UploadUrlResponse(string UploadUrl, string BlobUrl, DateTimeOffset ExpiresAt);
+public sealed record ImportImageRequest(string Url);
+public sealed record ImportImageResponse(string BlobUrl);
 public sealed record StockRequest(decimal? Stock, decimal? Min, bool? Tracked);

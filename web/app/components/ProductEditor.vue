@@ -7,6 +7,12 @@ const p = usePanier()
 const { t, locales } = useI18n()
 const uploading = ref(false)
 
+// Barcodes edited as text: "7610200337983, 96385074".
+const barcodeText = computed({
+  get: () => (editing.value?.barcodes ?? []).join(', '),
+  set: (v: string) => { if (editing.value) editing.value.barcodes = v.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean) },
+})
+
 async function save() {
   if (!editing.value) return
   if (await p.saveCatalog({ ...editing.value })) editing.value = null
@@ -56,6 +62,10 @@ async function onImage(e: Event) {
       <div v-if="editing.tracked" class="grid-2">
         <div class="field"><label>{{ t('settings.stock') }}</label><input v-model.number="editing.stock" class="input" type="number" min="0" step="any"></div>
         <div class="field"><label>{{ t('inventory.minimum') }}</label><input v-model.number="editing.min" class="input" type="number" min="0" step="any"></div>
+      </div>
+      <div class="field">
+        <label>{{ t('products.barcodes') }}</label>
+        <input v-model="barcodeText" class="input" inputmode="numeric" :placeholder="t('products.barcodesHelp')">
       </div>
       <div class="field">
         <label>{{ t('settings.photo') }}</label>

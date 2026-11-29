@@ -198,12 +198,20 @@ function Publish-Web([hashtable]$Outputs, [string]$AuthClientId) {
     try {
         & npm ci --no-audit --no-fund
         if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+        # Always build from scratch: generating over a previous .output can leave a duplicated
+        # tail in index.html, which then shows the app's settings as text on every page.
+        Remove-Item (Join-Path $web '.output') -Recurse -Force -ErrorAction SilentlyContinue
         & npm run generate
         if ($LASTEXITCODE -ne 0) { throw 'nuxt generate failed.' }
     }
     finally { Pop-Location }
 
     $public = Join-Path $web '.output/public'
+    # Never upload a broken app shell.
+    foreach ($f in @('index.html', '200.html')) {
+        $html = Get-Content -Raw (Join-Path $public $f)
+        if (([regex]::Matches($html, '</html>')).Count -ne 1) { throw "$f is malformed (several </html>). Not uploading." }
+    }
     @{
         apiBaseUrl  = $Outputs.ApiBaseUrl
         clientId    = $AuthClientId

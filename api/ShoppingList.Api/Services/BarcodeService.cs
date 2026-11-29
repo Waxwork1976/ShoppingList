@@ -43,13 +43,31 @@ public sealed class BarcodeService(CatalogService catalog, IHttpClientFactory ht
         return new BarcodeLookup { Code = code, Suggestion = await OpenFoodFactsAsync(code, ct) };
     }
 
+    /// <summary>
+    /// The Open Food Facts family: same free API, one database per kind of product. Asked together;
+    /// the first one in this order that knows the code wins (food first, as most scans are food).
+    /// </summary>
+    public static readonly (string Host, string Source)[] Databases =
+    [
+        ("world.openfoodfacts.org", "Open Food Facts"),
+        ("world.openbeautyfacts.org", "Open Beauty Facts"),
+        ("world.openpetfoodfacts.org", "Open Pet Food Facts"),
+        ("world.openproductsfacts.org", "Open Products Facts"),
+    ];
+
     private async Task<BarcodeSuggestion?> OpenFoodFactsAsync(string code, CancellationToken ct)
+    {
+        var answers = await Task.WhenAll(Databases.Select(db => AskAsync(db.Host, db.Source, code, ct)));
+        return answers.FirstOrDefault(a => a is not null);
+    }
+
+    private async Task<BarcodeSuggestion?> AskAsync(string host, string source, string code, CancellationToken ct)
     {
         try
         {
             var http = httpFactory.CreateClient(HttpClientName);
             using var res = await http.GetAsync(
-                $"https://world.openfoodfacts.org/api/v2/product/{code}.json?fields=product_name_fr,product_name,generic_name_fr,brands,image_front_small_url", ct);
+                $"https://{host}/api/v2/product/{code}.json?fields=product_name_fr,product_name,generic_name_fr,brands,image_front_small_url", ct);
             if (!res.IsSuccessStatusCode) return null;
             using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
             if (!doc.RootElement.TryGetProperty("product", out var p)) return null;
@@ -63,12 +81,13 @@ public sealed class BarcodeService(CatalogService catalog, IHttpClientFactory ht
             {
                 Name = name.Length > 120 ? name[..120] : name,
                 Brand = brand,
-                ImageUrl = image is not null && image.StartsWith("https://", StringComparison.Ordinal) ? image : null,
+                ImageUrl = ImageService.IsImportable(image) ? image : null,
+                Source = source,
             };
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
         {
-            log.LogInformation(e, "Open Food Facts lookup failed for a barcode");
+            log.LogInformation(e, "Barcode lookup on {Source} failed", source);
             return null; // the person types the name instead
         }
     }

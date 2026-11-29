@@ -18,6 +18,10 @@ public class BarcodeTests
     [Theory]
     [InlineData("https://images.openfoodfacts.org/images/products/761/020/033/7983/front_fr.4.200.jpg", true)]
     [InlineData("https://static.openfoodfacts.org/images/x.jpg", true)]
+    [InlineData("https://images.openbeautyfacts.org/images/products/x.jpg", true)]
+    [InlineData("https://images.openpetfoodfacts.org/images/products/x.jpg", true)]
+    [InlineData("https://images.openproductsfacts.org/images/products/x.jpg", true)]
+    [InlineData("https://images.openfoodfacts.net/x.jpg", false)]          // not one of the hosts
     [InlineData("http://images.openfoodfacts.org/images/x.jpg", false)]      // not https
     [InlineData("https://images.openfoodfacts.org:8443/x.jpg", false)]       // other port
     [InlineData("https://images.openfoodfacts.org.evil.example/x.jpg", false)]

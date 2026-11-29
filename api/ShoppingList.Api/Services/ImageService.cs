@@ -14,10 +14,18 @@ public sealed class ImageService(BlobServiceClient blobs, AppOptions options, Ti
     public const string ImportHttpClientName = "image-import";
     private const int MaxImportBytes = 2 * 1024 * 1024;
 
-    /// <summary>Only Open Food Facts photo hosts: the address comes from the browser, so nothing else may be fetched.</summary>
+    /// <summary>Photo hosts of the Open Food Facts family (food, beauty, pet food, products).</summary>
+    private static readonly HashSet<string> ImportHosts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "images.openfoodfacts.org", "static.openfoodfacts.org",
+        "images.openbeautyfacts.org", "static.openbeautyfacts.org",
+        "images.openpetfoodfacts.org", "static.openpetfoodfacts.org",
+        "images.openproductsfacts.org", "static.openproductsfacts.org",
+    };
+
+    /// <summary>Only those photo hosts: the address comes from the browser, so nothing else may be fetched.</summary>
     public static bool IsImportable(string? url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.IsDefaultPort &&
-        (u.Host == "images.openfoodfacts.org" || u.Host == "static.openfoodfacts.org");
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.IsDefaultPort && ImportHosts.Contains(u.Host);
 
     /// <summary>Copies an Open Food Facts product photo into the images container and returns its address.</summary>
     public async Task<ImportImageResponse> ImportAsync(ImportImageRequest req, CancellationToken ct = default)

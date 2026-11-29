@@ -33,4 +33,7 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false,
   },
   typescript: { strict: true },
+  // Prerender one page at a time: in parallel, two writes of index.html could overlap and leave a
+  // duplicated tail in it (the app's settings then showed as text on every page). Only a few pages exist.
+  nitro: { prerender: { concurrency: 1 } },
 })

@@ -9,6 +9,7 @@ const search = ref('')
 const aisle = ref<string | null>(null) // null = Tous
 const archivedView = ref(false)
 const editing = ref<Product | null>(null)
+const scanning = ref(false)
 
 const pool = computed(() => p.catalog.value.products.filter(x => !!x.archived === archivedView.value))
 const archivedCount = computed(() => p.catalog.value.products.filter(x => x.archived).length)
@@ -63,6 +64,10 @@ const restore = (x: Product) => p.saveCatalog({ ...x, archived: false })
     <h1 class="desk-title">{{ t('products.title') }} <span class="muted small">{{ t('products.count', { n: total }, total) }}</span></h1>
     <div class="toolbar">
       <input v-model="search" class="input" type="search" :placeholder="t('settings.searchProducts')">
+      <button class="btn" :aria-label="t('scan.button')" @click="scanning = true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8" /></svg>
+        <span class="scan-label">{{ t('scan.button') }}</span>
+      </button>
       <button class="btn btn-primary" @click="editing = newProduct()">+ {{ t('settings.newProduct') }}</button>
     </div>
 
@@ -100,12 +105,15 @@ const restore = (x: Product) => p.saveCatalog({ ...x, archived: false })
    </div>
 
     <ProductEditor v-model="editing" />
+    <ScanToInventory v-model="scanning" purpose="catalog" @edit="edit" />
   </AppShell>
 </template>
 
 <style scoped>
 .toolbar { display: flex; gap: 8px; padding-top: 12px; }
 .toolbar .input { flex: 1; min-width: 0; }
+.toolbar .btn { flex: none; }
+@media (max-width: 480px) { .scan-label { display: none; } }
 .filters, .views { padding-top: 10px; }
 .filters { flex-wrap: wrap; overflow: visible; }
 .rayons, .desk-title { display: none; }

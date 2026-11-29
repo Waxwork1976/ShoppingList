@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Scan a product to put it in the inventory:
+// Scan a product, from Inventaire (adds to the stock) or Produits (catalog only):
 // - known barcode: +1 in stock (and the product joins the inventory if it was not in it);
 // - unknown barcode: create the product (name suggested by Open Food Facts) or attach the code to an existing one.
 //   A product already in the catalog under another name (e.g. "Bière blonde") is spotted and suggested, and its
@@ -7,7 +7,12 @@
 import type { BarcodeLookup, Product } from '~/types'
 import { likelyDuplicates } from '~/utils/logic'
 
+// "inventory" (Inventaire): a scan adds to the stock. "catalog" (Produits): a scan finds, creates or completes a product
+// without touching the stock, and a known product can be opened in the editor.
+const props = withDefaults(defineProps<{ purpose?: 'inventory' | 'catalog' }>(), { purpose: 'inventory' })
+const emit = defineEmits<{ edit: [product: Product] }>()
 const open = defineModel<boolean>({ required: true })
+const forStock = computed(() => props.purpose === 'inventory')
 const p = usePanier()
 const { t } = useI18n()
 
@@ -70,16 +75,18 @@ async function onDetected(code: string) {
   lookup.value = r
   if (r.product) {
     productId.value = r.product.id
-    const current = p.productById.value.get(r.product.id) ?? r.product
-    await p.setStock(current, { tracked: true, stock: current.stock + 1 })
-    added.value = 1
+    if (forStock.value) {
+      const current = p.productById.value.get(r.product.id) ?? r.product
+      await p.setStock(current, { tracked: true, stock: current.stock + 1 })
+      added.value = 1
+    }
     step.value = 'known'
     return
   }
   mode.value = 'create'
   name.value = r.suggestion?.name ?? ''
   categoryId.value = p.walkCategories.value[0]?.id ?? p.categories.value[0]?.id ?? ''
-  stock.value = 1
+  stock.value = forStock.value ? 1 : 0
   attachTo.value = ''
   keepPhoto.value = true
   replaceName.value = false
@@ -115,7 +122,8 @@ async function saveNew() {
     const x = target.value
     if (x) {
       saved = await p.saveCatalog<Product>({
-        ...x, barcodes: [...(x.barcodes ?? []), code], tracked: true, stock: x.stock + Math.max(0, stock.value),
+        ...x, barcodes: [...(x.barcodes ?? []), code],
+        ...(forStock.value ? { tracked: true, stock: x.stock + Math.max(0, stock.value) } : {}),
         name: replaceName.value && newName.value.trim() ? newName.value.trim() : x.name,
         imageUrl: imageUrl ?? x.imageUrl ?? null,
       })
@@ -124,7 +132,7 @@ async function saveNew() {
   saving.value = false
   if (saved) {
     productId.value = saved.id
-    added.value = Math.max(0, stock.value)
+    added.value = forStock.value ? Math.max(0, stock.value) : 0
     step.value = 'known'
   }
 }
@@ -148,10 +156,11 @@ async function saveNew() {
           <img v-if="product.imageUrl" :src="product.imageUrl" alt="" class="found-photo">
           <div class="card-title">{{ p.name(product) }}</div>
           <div class="muted small">{{ p.name(p.categoryById.value.get(product.categoryId)) }} · {{ t('scan.code', { code: lookup?.code }) }}</div>
-          <div class="spread stock">
+          <div v-if="forStock" class="spread stock">
             <span>{{ t('settings.stock') }}<template v-if="added"> <strong class="accent">(+{{ added }})</strong></template></span>
             <QtyStepper :value="product.stock" @dec="adjust(-1)" @inc="adjust(1)" />
           </div>
+          <button v-else type="button" class="btn btn-sm" @click="emit('edit', product); open = false">{{ t('settings.editProduct') }}</button>
         </div>
         <div class="grid-2">
           <button type="button" class="btn" @click="open = false">{{ t('scan.done') }}</button>
@@ -212,7 +221,7 @@ async function saveNew() {
           <img :src="photoUrl" alt="" class="photo" referrerpolicy="no-referrer">
           <span>{{ target?.imageUrl ? t('scan.replacePhoto') : t('scan.keepPhoto') }}</span>
         </label>
-        <div class="field"><label>{{ t('scan.quantity') }}</label><input v-model.number="stock" class="input" type="number" min="0" step="1" required></div>
+        <div v-if="forStock" class="field"><label>{{ t('scan.quantity') }}</label><input v-model.number="stock" class="input" type="number" min="0" step="1" required></div>
         <div class="grid-2">
           <button type="button" class="btn" @click="reset">{{ t('scan.rescan') }}</button>
           <button class="btn btn-primary" :disabled="saving">{{ t('common.save') }}</button>

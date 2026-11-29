@@ -270,6 +270,12 @@
     "next": "Scanner le suivant",
     "done": "Terminé",
     "keepPhoto": "Enregistrer cette photo avec le produit",
-    "photoFailed": "La photo n’a pas pu être copiée ; le produit est enregistré sans photo."
+    "photoFailed": "La photo n’a pas pu être copiée ; le produit est enregistré sans photo.",
+    "tips": "Pas encore de lecture ? Tenez le code-barres à plat et bien éclairé, à 15–20 cm, sans reflet ; sur une canette, tournez-la pour que les barres soient face à vous. Sinon, prenez une photo.",
+    "takePhoto": "Prendre une photo du code-barres",
+    "readingPhoto": "Lecture de la photo…",
+    "photoNoCode": "Aucun code-barres trouvé sur la photo. Réessayez plus près, bien net, ou tapez les chiffres.",
+    "torchOn": "Lampe",
+    "torchOff": "Éteindre"
   }
 }

@@ -270,6 +270,12 @@
     "next": "Scan the next one",
     "done": "Done",
     "keepPhoto": "Save this photo with the product",
-    "photoFailed": "The photo could not be copied; the product is saved without it."
+    "photoFailed": "The photo could not be copied; the product is saved without it.",
+    "tips": "Nothing read yet? Keep the barcode flat and well lit, 15–20 cm away, without glare; on a can, turn it so the bars face you. Or take a photo.",
+    "takePhoto": "Take a photo of the barcode",
+    "readingPhoto": "Reading the photo…",
+    "photoNoCode": "No barcode found in the photo. Try again closer and sharp, or type the digits.",
+    "torchOn": "Light",
+    "torchOff": "Turn off"
   }
 }

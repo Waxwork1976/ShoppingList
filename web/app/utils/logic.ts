@@ -1,5 +1,6 @@
 // Pure helpers shared by the pages (unit tested in tests/logic.test.ts).
 import type { Category, EditLock, ListItem, Product, Translations } from '~/types'
+import matching from '../../i18n/matching.json'
 
 export function localName(doc: { name: string; translations?: Translations }, locale: string): string {
   return doc.translations?.[locale]?.trim() || doc.name
@@ -46,6 +47,45 @@ export function orderCategories(categories: Category[], aisleOrder?: string[] | 
   const listed = byDefault.filter(c => rank.has(c.id)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!)
   const rest = byDefault.filter(c => !rank.has(c.id))
   return [...listed, ...rest].map((c, i) => ({ ...c, order: i }))
+}
+
+
+/** Ignored words and plural endings of every language in i18n/matching.json, used together. */
+interface MatchingRules { stopWords: Set<string>; pluralEndings: string[] }
+export function matchingRules(config: Record<string, unknown> = matching): MatchingRules {
+  const langs = Object.entries(config).filter(([k, v]) => !k.startsWith('$') && v && typeof v === 'object')
+    .map(([, v]) => v as { stopWords?: string[]; pluralEndings?: string[] })
+  return {
+    stopWords: new Set(langs.flatMap(l => l.stopWords ?? []).map(normalize)),
+    // Longest first, so a longer ending is removed before a shorter one it contains.
+    pluralEndings: [...new Set(langs.flatMap(l => l.pluralEndings ?? []))].sort((a, b) => b.length - a.length),
+  }
+}
+const RULES = matchingRules()
+
+/** Words of a text, accent- and case-free, roughly singular ("bières" → "biere"), without small words. */
+export function words(text: string, rules: MatchingRules = RULES): string[] {
+  return normalize(text).split(/[^a-z0-9]+/)
+    .filter(w => w.length > 1 && !rules.stopWords.has(w))
+    .map((w) => {
+      const end = rules.pluralEndings.find(e => w.length > e.length + 2 && w.endsWith(e))
+      return end ? w.slice(0, -end.length) : w
+    })
+}
+
+/**
+ * Catalog products that are probably what was just scanned: every word of the product's name appears
+ * in what the database says about the scan (name, generic name, brand, categories). Best matches first.
+ */
+export function likelyDuplicates<T extends Pick<Product, 'name'>>(products: T[], scanTexts: (string | null | undefined)[], max = 3): T[] {
+  const scan = new Set(words(scanTexts.filter(Boolean).join(' ')))
+  if (!scan.size) return []
+  const scored: { p: T; score: number }[] = []
+  for (const p of products) {
+    const own = words(p.name)
+    if (own.length && own.every(w => scan.has(w))) scored.push({ p, score: own.length })
+  }
+  return scored.sort((a, b) => b.score - a.score).slice(0, max).map(s => s.p)
 }
 
 /** "Menu du jour": a list entry that leaves the choice of the meal to the shopper. */

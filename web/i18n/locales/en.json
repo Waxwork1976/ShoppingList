@@ -276,6 +276,9 @@
     "readingPhoto": "Reading the photo…",
     "photoNoCode": "No barcode found in the photo. Try again closer and sharp, or type the digits.",
     "torchOn": "Light",
-    "torchOff": "Turn off"
+    "torchOff": "Turn off",
+    "maybeDuplicate": "Already in your products? Pick it to avoid a duplicate:",
+    "replaceName": "Replace the name \"{from}\" with the scanned one",
+    "replacePhoto": "Replace the current photo with the scanned one"
   }
 }

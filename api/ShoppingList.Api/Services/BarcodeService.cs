@@ -20,6 +20,10 @@ public sealed class BarcodeSuggestion
 {
     [JsonPropertyName("name")] public string Name { get; set; } = "";
     [JsonPropertyName("brand")] public string? Brand { get; set; }
+    /// <summary>What the product is, e.g. "Bière blonde": helps spot a product already in the catalog under a generic name.</summary>
+    [JsonPropertyName("genericName")] public string? GenericName { get; set; }
+    /// <summary>Categories as written on the database, e.g. "Boissons, Boissons alcoolisées, Bières".</summary>
+    [JsonPropertyName("categories")] public string? Categories { get; set; }
     [JsonPropertyName("imageUrl")] public string? ImageUrl { get; set; }
     [JsonPropertyName("source")] public string Source { get; set; } = "Open Food Facts";
 }
@@ -67,7 +71,7 @@ public sealed class BarcodeService(CatalogService catalog, IHttpClientFactory ht
         {
             var http = httpFactory.CreateClient(HttpClientName);
             using var res = await http.GetAsync(
-                $"https://{host}/api/v2/product/{code}.json?fields=product_name_fr,product_name,generic_name_fr,brands,image_front_small_url", ct);
+                $"https://{host}/api/v2/product/{code}.json?fields=product_name_fr,product_name,generic_name_fr,generic_name,categories,brands,image_front_small_url", ct);
             if (!res.IsSuccessStatusCode) return null;
             using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
             if (!doc.RootElement.TryGetProperty("product", out var p)) return null;
@@ -81,6 +85,8 @@ public sealed class BarcodeService(CatalogService catalog, IHttpClientFactory ht
             {
                 Name = name.Length > 120 ? name[..120] : name,
                 Brand = brand,
+                GenericName = Field("generic_name_fr") ?? Field("generic_name"),
+                Categories = Field("categories") is { } cats && cats.Length > 300 ? cats[..300] : Field("categories"),
                 ImageUrl = ImageService.IsImportable(image) ? image : null,
                 Source = source,
             };

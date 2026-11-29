@@ -276,6 +276,9 @@
     "readingPhoto": "Lecture de la photo…",
     "photoNoCode": "Aucun code-barres trouvé sur la photo. Réessayez plus près, bien net, ou tapez les chiffres.",
     "torchOn": "Lampe",
-    "torchOff": "Éteindre"
+    "torchOff": "Éteindre",
+    "maybeDuplicate": "Déjà dans vos produits ? Choisissez-le pour éviter un doublon :",
+    "replaceName": "Remplacer le nom « {from} » par celui du scan",
+    "replacePhoto": "Remplacer la photo actuelle par celle du scan"
   }
 }

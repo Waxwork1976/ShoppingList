@@ -2,7 +2,10 @@
 // Scan a product to put it in the inventory:
 // - known barcode: +1 in stock (and the product joins the inventory if it was not in it);
 // - unknown barcode: create the product (name suggested by Open Food Facts) or attach the code to an existing one.
+//   A product already in the catalog under another name (e.g. "Bière blonde") is spotted and suggested, and its
+//   name and photo can then be updated from the scan.
 import type { BarcodeLookup, Product } from '~/types'
+import { likelyDuplicates } from '~/utils/logic'
 
 const open = defineModel<boolean>({ required: true })
 const p = usePanier()
@@ -21,12 +24,32 @@ const categoryId = ref('')
 const stock = ref(1)
 const attachTo = ref('')
 const keepPhoto = ref(true)
-const photoUrl = computed(() => lookup.value?.suggestion?.imageUrl ?? null)
-// When attaching to an existing product, its own photo is kept.
-const photoApplies = computed(() => !!photoUrl.value && (mode.value === 'create' || !p.productById.value.get(attachTo.value)?.imageUrl))
+const replaceName = ref(false)
+const newName = ref('')
+const suggestion = computed(() => lookup.value?.suggestion ?? null)
+const photoUrl = computed(() => suggestion.value?.imageUrl ?? null)
+const target = computed(() => (mode.value === 'attach' ? p.productById.value.get(attachTo.value) : undefined))
+
+// Products that are probably the scanned one (from the scan's name, generic name, brand and categories, or the typed name).
+const duplicates = computed(() => likelyDuplicates(p.products.value, [
+  suggestion.value?.name, suggestion.value?.genericName, suggestion.value?.brand, suggestion.value?.categories, name.value,
+]))
+
+// Attaching to an existing product: its photo is replaced only if asked; a product without photo gets it by default.
+// Reset the choices only when another product (or mode) is picked, not when the catalog reloads.
+watch([mode, attachTo], () => {
+  keepPhoto.value = !target.value?.imageUrl
+  replaceName.value = false
+  newName.value = suggestion.value?.name ?? ''
+})
+
+function useExisting(x: Product) {
+  mode.value = 'attach'
+  attachTo.value = x.id
+}
 
 async function photoToSave(): Promise<string | undefined> {
-  return keepPhoto.value && photoApplies.value && photoUrl.value ? await p.importImage(photoUrl.value) : undefined
+  return keepPhoto.value && photoUrl.value ? await p.importImage(photoUrl.value) : undefined
 }
 
 const product = computed(() => (productId.value ? p.productById.value.get(productId.value) : undefined))
@@ -59,7 +82,12 @@ async function onDetected(code: string) {
   stock.value = 1
   attachTo.value = ''
   keepPhoto.value = true
+  replaceName.value = false
+  newName.value = r.suggestion?.name ?? ''
   step.value = 'new'
+  // Probably already in the catalog: suggest that product rather than a duplicate.
+  const first = duplicates.value[0]
+  if (first) useExisting(first)
 }
 
 async function adjust(by: number) {
@@ -84,11 +112,12 @@ async function saveNew() {
     })
   }
   else {
-    const target = p.productById.value.get(attachTo.value)
-    if (target) {
+    const x = target.value
+    if (x) {
       saved = await p.saveCatalog<Product>({
-        ...target, barcodes: [...(target.barcodes ?? []), code], tracked: true, stock: target.stock + Math.max(0, stock.value),
-        imageUrl: target.imageUrl || imageUrl || null,
+        ...x, barcodes: [...(x.barcodes ?? []), code], tracked: true, stock: x.stock + Math.max(0, stock.value),
+        name: replaceName.value && newName.value.trim() ? newName.value.trim() : x.name,
+        imageUrl: imageUrl ?? x.imageUrl ?? null,
       })
     }
   }
@@ -137,6 +166,15 @@ async function saveNew() {
           <template v-if="lookup?.suggestion">{{ t('scan.foundOn', { source: lookup.suggestion.source }) }}<template v-if="lookup.suggestion.brand"> · {{ lookup.suggestion.brand }}</template></template>
           <template v-else>{{ t('scan.unknown') }}</template>
         </div>
+        <div v-if="duplicates.length" class="card dup" role="status">
+          <div class="small">{{ t('scan.maybeDuplicate') }}</div>
+          <div class="dup-list">
+            <button
+              v-for="x in duplicates" :key="x.id" type="button" class="chip"
+              :aria-pressed="mode === 'attach' && attachTo === x.id" @click="useExisting(x)"
+            >{{ p.name(x) }}</button>
+          </div>
+        </div>
         <div class="chips">
           <button type="button" class="chip" :aria-pressed="mode === 'create'" @click="mode = 'create'">{{ t('scan.create') }}</button>
           <button type="button" class="chip" :aria-pressed="mode === 'attach'" @click="mode = 'attach'">{{ t('scan.attach') }}</button>
@@ -157,10 +195,22 @@ async function saveNew() {
             <option v-for="x in choices" :key="x.id" :value="x.id">{{ p.name(x) }}</option>
           </select>
         </div>
-        <label v-if="photoApplies" class="check photo-choice">
+
+        <!-- Update the existing product from the scan -->
+        <template v-if="target && suggestion">
+          <label v-if="suggestion.name && suggestion.name !== target.name" class="check">
+            <input v-model="replaceName" type="checkbox">
+            <span>{{ t('scan.replaceName', { from: target.name }) }}</span>
+          </label>
+          <input v-if="replaceName" v-model="newName" class="input" maxlength="120" :aria-label="t('settings.name')">
+        </template>
+
+        <label v-if="photoUrl" class="check photo-choice">
           <input v-model="keepPhoto" type="checkbox">
-          <img :src="photoUrl!" alt="" class="photo" referrerpolicy="no-referrer">
-          <span>{{ t('scan.keepPhoto') }}</span>
+          <img v-if="target?.imageUrl" :src="target.imageUrl" alt="" class="photo old">
+          <span v-if="target?.imageUrl" aria-hidden="true">→</span>
+          <img :src="photoUrl" alt="" class="photo" referrerpolicy="no-referrer">
+          <span>{{ target?.imageUrl ? t('scan.replacePhoto') : t('scan.keepPhoto') }}</span>
         </label>
         <div class="field"><label>{{ t('scan.quantity') }}</label><input v-model.number="stock" class="input" type="number" min="0" step="1" required></div>
         <div class="grid-2">
@@ -177,5 +227,8 @@ async function saveNew() {
 .stock { align-items: center; margin-top: 6px; }
 .photo-choice { display: flex; align-items: center; gap: 10px; }
 .photo { width: 64px; height: 64px; object-fit: contain; background: #fff; border: 1px solid var(--color-divider); }
+.photo.old { opacity: .7; }
+.dup { display: flex; flex-direction: column; gap: 6px; border-color: var(--color-accent); }
+.dup-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .found-photo { width: 72px; height: 72px; object-fit: contain; background: #fff; border: 1px solid var(--color-divider); }
 </style>

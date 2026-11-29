@@ -28,7 +28,10 @@ export interface Product extends CatalogDoc {
 export interface BarcodeLookup {
   code: string
   product?: Product | null
-  suggestion?: { name: string; brand?: string | null; imageUrl?: string | null; source: string } | null
+  suggestion?: {
+    name: string; brand?: string | null; imageUrl?: string | null; source: string
+    genericName?: string | null; categories?: string | null
+  } | null
 }
 export interface TemplateLine { productId: string; quantity: number }
 export interface Template extends CatalogDoc { kind: 'template'; lines: TemplateLine[] }

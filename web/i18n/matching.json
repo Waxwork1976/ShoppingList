@@ -1,0 +1,19 @@
+{
+  "$comment": "Words ignored when comparing product names (e.g. to spot that a scanned product is already in the catalog), and plural endings removed so 'bières' matches 'bière'. One entry per language; all languages are used together, since Swiss packaging mixes them. Write words without accents, in lower case. To add a language, add an entry.",
+  "fr": {
+    "stopWords": ["de", "du", "des", "la", "le", "les", "l", "d", "et", "au", "aux", "en", "a", "un", "une", "pour", "avec", "sans", "sur"],
+    "pluralEndings": ["s", "x"]
+  },
+  "en": {
+    "stopWords": ["the", "of", "and", "a", "an", "with", "without", "for", "in"],
+    "pluralEndings": ["s"]
+  },
+  "de": {
+    "stopWords": ["der", "die", "das", "und", "mit", "ohne", "fur", "von", "im", "in", "ein", "eine"],
+    "pluralEndings": []
+  },
+  "it": {
+    "stopWords": ["di", "del", "della", "dei", "delle", "il", "lo", "la", "i", "gli", "le", "e", "con", "senza", "per", "al", "alla"],
+    "pluralEndings": []
+  }
+}

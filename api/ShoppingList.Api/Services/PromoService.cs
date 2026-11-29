@@ -23,6 +23,8 @@ public sealed class PromoService(
 {
     public const string HttpClientName = "promo-page";
     private const int MaxPageBytes = 4 * 1024 * 1024;
+    /// <summary>Weekly flyers in PDF are large (the Coop one is about 32 MB).</summary>
+    private const int MaxPdfBytes = 80 * 1024 * 1024;
 
     public async Task<PromoView> GetViewAsync(string? listId, CancellationToken ct = default)
     {
@@ -67,14 +69,13 @@ public sealed class PromoService(
 
         try
         {
-            var html = await DownloadAsync(Validation.Url(url), ct);
-            var text = HtmlText.Extract(html);
+            var (text, readFrom) = await ReadSourceAsync(Validation.Url(url), ct);
             var products = (await catalog.GetSnapshotAsync(ct)).Products.Where(p => !p.Archived).Select(p => p.Name).ToList();
             var deals = await extractor.ExtractAsync(text, url, products, ct);
 
             await db.Promos.UpsertItemAsync(new PromoSnapshot
             {
-                StoreUrl = url, ReadAt = clock.GetUtcNow(), Deals = deals,
+                StoreUrl = readFrom, ReadAt = clock.GetUtcNow(), Deals = deals,
             }, new PartitionKey(PromoSnapshot.DocId), cancellationToken: ct);
 
             await settings.UpdateAsync(x =>
@@ -103,7 +104,52 @@ public sealed class PromoService(
         }
     }
 
-    private async Task<string> DownloadAsync(Uri uri, CancellationToken ct)
+    /// <summary>
+    /// The text to give the AI model, and the address it was read from:
+    /// an ePaper flyer (this week's PDF, found from the saved address), any PDF, or a web page.
+    /// </summary>
+    private async Task<(string Text, string ReadFrom)> ReadSourceAsync(Uri uri, CancellationToken ct)
+    {
+        if (Epaper.TryParse(uri, out var given))
+        {
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Zurich).DateTime);
+            foreach (var catalog in Epaper.Candidates(given, today))
+            {
+                if (!await ExistsAsync(catalog.Description, ct)) continue;
+                var (pdf, _, _) = await DownloadAsync(catalog.Pdf, MaxPdfBytes, ct);
+                log.LogInformation("Reading the flyer {Catalog}", catalog.Name);
+                return (ReadPdf(pdf), catalog.Pdf.ToString());
+            }
+            throw new ApiException(404, "flyer_not_found", "No flyer found for this week or the last one.");
+        }
+
+        var (body, mediaType, charset) = await DownloadAsync(uri, MaxPdfBytes, ct);
+        if (mediaType == "application/pdf") return (ReadPdf(body), uri.ToString());
+        if (body.Length > MaxPageBytes) throw new ApiException(400, "page_too_large", "The page is too large.");
+        var encoding = System.Text.Encoding.UTF8;
+        try { if (!string.IsNullOrWhiteSpace(charset)) encoding = System.Text.Encoding.GetEncoding(charset.Trim('"')); } catch (ArgumentException) { }
+        return (HtmlText.Extract(encoding.GetString(body)), uri.ToString());
+    }
+
+    private static string ReadPdf(byte[] pdf)
+    {
+        try { return Epaper.PdfText(pdf); }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            throw new ApiException(502, "pdf_unreadable", "The flyer PDF could not be read.");
+        }
+    }
+
+    private static readonly TimeZoneInfo Zurich = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
+
+    private async Task<bool> ExistsAsync(Uri uri, CancellationToken ct)
+    {
+        await EnsurePublicHostAsync(uri, ct);
+        using var res = await httpFactory.CreateClient(HttpClientName).GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
+        return res.IsSuccessStatusCode;
+    }
+
+    private async Task<(byte[] Body, string? MediaType, string? Charset)> DownloadAsync(Uri uri, int maxBytes, CancellationToken ct)
     {
         var http = httpFactory.CreateClient(HttpClientName);
         HttpResponseMessage res;
@@ -122,7 +168,7 @@ public sealed class PromoService(
         }
         using var _ = res;
         res.EnsureSuccessStatusCode();
-        if (res.Content.Headers.ContentLength > MaxPageBytes) throw new ApiException(400, "page_too_large", "The page is too large.");
+        if (res.Content.Headers.ContentLength > maxBytes) throw new ApiException(400, "page_too_large", "The page is too large.");
         await using var stream = await res.Content.ReadAsStreamAsync(ct);
         using var limited = new MemoryStream();
         var buffer = new byte[81920];
@@ -130,12 +176,9 @@ public sealed class PromoService(
         while ((read = await stream.ReadAsync(buffer, ct)) > 0)
         {
             limited.Write(buffer, 0, read);
-            if (limited.Length > MaxPageBytes) throw new ApiException(400, "page_too_large", "The page is too large.");
+            if (limited.Length > maxBytes) throw new ApiException(400, "page_too_large", "The page is too large.");
         }
-        var charset = res.Content.Headers.ContentType?.CharSet;
-        var encoding = System.Text.Encoding.UTF8;
-        try { if (!string.IsNullOrWhiteSpace(charset)) encoding = System.Text.Encoding.GetEncoding(charset.Trim('"')); } catch (ArgumentException) { }
-        return encoding.GetString(limited.ToArray());
+        return (limited.ToArray(), res.Content.Headers.ContentType?.MediaType, res.Content.Headers.ContentType?.CharSet);
     }
 
     /// <summary>Refuses addresses that resolve to private or local networks (the page address comes from users).</summary>

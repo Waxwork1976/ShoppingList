@@ -45,7 +45,7 @@ builder.Services.AddSingleton<IPromoExtractor>(_ =>
 
 builder.Services.AddHttpClient(PromoService.HttpClientName, c =>
 {
-    c.Timeout = TimeSpan.FromSeconds(30);
+    c.Timeout = TimeSpan.FromSeconds(120); // weekly PDF flyers are tens of MB
     c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; PanierPromoReader/1.0)");
     c.DefaultRequestHeaders.AcceptLanguage.ParseAdd("fr-FR,fr;q=0.9,en;q=0.5");
 }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });

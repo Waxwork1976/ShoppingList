@@ -57,6 +57,25 @@ public sealed class ListService(Db db, CatalogService catalog, SettingsService s
         return await Db.Query<ListItemDoc>(db.Lists, q, listId, ct);
     }
 
+    /// <summary>
+    /// Removes these (archived) products from every shopping list. Done by the server for the household,
+    /// so it does not wait for the edit lock. Returns how many items were removed.
+    /// </summary>
+    public async Task<int> RemoveProductsAsync(IReadOnlyCollection<string> productIds, CancellationToken ct = default)
+    {
+        if (productIds.Count == 0) return 0;
+        var q = new QueryDefinition("SELECT * FROM c WHERE c.type = @t AND ARRAY_CONTAINS(@ids, c.productId)")
+            .WithParameter("@t", ListDocTypes.Item).WithParameter("@ids", productIds.ToArray());
+        var items = await Db.Query<ListItemDoc>(db.Lists, q, partitionKey: null, ct);
+        foreach (var i in items)
+        {
+            try { await db.Lists.DeleteItemAsync<ListItemDoc>(i.Id, new PartitionKey(i.ListId), cancellationToken: ct); }
+            catch (CosmosException e) when (e.StatusCode == HttpStatusCode.NotFound) { /* already gone */ }
+        }
+        if (items.Count > 0) log.LogInformation("Removed {Count} items of archived products from the lists", items.Count);
+        return items.Count;
+    }
+
     public async Task<ShoppingListDoc> RenameAsync(string listId, string name, UserInfo user, CancellationToken ct = default)
     {
         Validation.Require(!string.IsNullOrWhiteSpace(name) && name.Length <= 80, "name_invalid", "List name is required (80 characters max).");

@@ -6,6 +6,17 @@ namespace ShoppingList.Api.Logic;
 /// <summary>Business rules for lists, free of storage so they can be unit tested.</summary>
 public static class ListRules
 {
+    /// <summary>Favourite lists that contain any of these (archived) products, with those lines removed.</summary>
+    public static List<Template> TemplatesWithout(IEnumerable<Template> templates, IReadOnlySet<string> productIds)
+    {
+        var changed = new List<Template>();
+        foreach (var t in templates)
+        {
+            if (t.Lines.RemoveAll(l => productIds.Contains(l.ProductId)) > 0) changed.Add(t);
+        }
+        return changed;
+    }
+
     public static readonly TimeSpan LockDuration = TimeSpan.FromMinutes(5);
 
     public static bool IsLockedByOther(EditLock? l, UserInfo user, DateTimeOffset now) =>

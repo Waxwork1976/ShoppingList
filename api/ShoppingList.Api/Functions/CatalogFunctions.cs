@@ -8,7 +8,7 @@ using ShoppingList.Api.Services;
 namespace ShoppingList.Api.Functions;
 
 /// <summary>Configurable reference data: categories (rayons), products, units and favourite lists.</summary>
-public sealed class CatalogFunctions(CatalogService catalog, ImageService images, BarcodeService barcodes)
+public sealed class CatalogFunctions(CatalogService catalog, ImageService images, BarcodeService barcodes, ListService lists)
 {
     /// <summary>A scanned barcode: the catalog product carrying it, or a name suggestion from Open Food Facts.</summary>
     [Function("BarcodeLookup")]
@@ -45,7 +45,13 @@ public sealed class CatalogFunctions(CatalogService catalog, ImageService images
 
     [Function("CatalogDelete")]
     public Task<IActionResult> Delete([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "catalog/{kind}/{id}")] HttpRequest req, string kind, string id, FunctionContext ctx) =>
-        Api.Run(async () => { await catalog.DeleteAsync(kind, id, ctx.CancellationToken); return null; });
+        Api.Run(async () =>
+        {
+            await catalog.DeleteAsync(kind, id, ctx.CancellationToken);
+            // An archived product leaves every shopping list (the favourite lists are handled by DeleteAsync).
+            if (kind == CatalogKinds.Product) await lists.RemoveProductsAsync([id], ctx.CancellationToken);
+            return null;
+        });
 
     [Function("ProductStock")]
     public Task<IActionResult> Stock([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "catalog/product/{id}/stock")] HttpRequest req, string id, FunctionContext ctx) =>

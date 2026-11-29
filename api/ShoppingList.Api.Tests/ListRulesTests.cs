@@ -82,4 +82,17 @@ public class ListRulesTests
         Assert.Equal(1, plan.MissingCount);
         Assert.False(items[2].Missing);
     }
+
+    [Fact]
+    public void Archived_products_leave_the_favourite_lists()
+    {
+        var week = new Template { Id = "week", Name = "Semaine", Lines = [new() { ProductId = "pasta" }, new() { ProductId = "bread" }] };
+        var party = new Template { Id = "party", Name = "Apéro", Lines = [new() { ProductId = "wine" }] };
+
+        var changed = ListRules.TemplatesWithout([week, party], new HashSet<string> { "bread" });
+
+        Assert.Equal([week], changed);
+        Assert.Equal(["pasta"], week.Lines.Select(l => l.ProductId));
+        Assert.Single(party.Lines);
+    }
 }

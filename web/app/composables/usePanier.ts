@@ -302,6 +302,8 @@ export function usePanier() {
     try {
       await api.del(`/catalog/${doc.kind}/${doc.id}`)
       await reloadCatalog()
+      // An archived product is taken off every list by the API: show the current list without it.
+      if (doc.kind === 'product') await refreshList()
       notify(t('settings.deleted'))
       return true
     }

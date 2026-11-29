@@ -114,6 +114,19 @@ public sealed class CatalogService(Db db)
         return await UpsertRawAsync(doc, ct);
     }
 
+    /// <summary>Takes archived products out of the favourite lists (the snapshot's templates are updated too).</summary>
+    public async Task<int> RemoveFromTemplatesAsync(CatalogSnapshot snapshot, IReadOnlySet<string> productIds, CancellationToken ct = default)
+    {
+        if (productIds.Count == 0) return 0;
+        var changed = ListRules.TemplatesWithout(snapshot.Templates, productIds);
+        foreach (var t in changed)
+        {
+            var saved = (Template)await UpsertRawAsync(t, ct);
+            t.ETag = saved.ETag;
+        }
+        return changed.Count;
+    }
+
     internal async Task<CatalogDoc> UpsertRawAsync(CatalogDoc doc, CancellationToken ct = default)
     {
         var options = doc.ETag is null ? null : Db.IfMatch(doc.ETag);
@@ -148,7 +161,8 @@ public sealed class CatalogService(Db db)
                 p.Archived = true;
                 p.Starred = false;
                 await UpsertRawAsync(p, ct);
-                return;
+                await RemoveFromTemplatesAsync(snapshot, new HashSet<string> { p.Id }, ct);
+                return; // its items on the shopping lists are removed by ListService.RemoveProductsAsync
             case Category when snapshot.Products.Any(p => p.CategoryId == id && !p.Archived):
                 throw new ApiException(409, "category_in_use", "Move or archive the products of this category first.");
             case Unit when snapshot.Products.Any(p => p.UnitId == id && !p.Archived):

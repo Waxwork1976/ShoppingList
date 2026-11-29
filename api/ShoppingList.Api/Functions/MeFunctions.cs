@@ -20,6 +20,13 @@ public sealed class MeFunctions(CatalogService catalog, ListService lists, Setti
         {
             var user = ctx.User();
             var snapshot = await catalog.GetSnapshotAsync(ctx.CancellationToken);
+            // Products archived before this rule existed (or while a write failed) still leave the lists.
+            var archived = snapshot.Products.Where(p => p.Archived).Select(p => p.Id).ToHashSet();
+            if (archived.Count > 0)
+            {
+                await lists.RemoveProductsAsync(archived, ctx.CancellationToken);
+                await catalog.RemoveFromTemplatesAsync(snapshot, archived, ctx.CancellationToken);
+            }
             var all = await lists.EnsureListsAsync(ctx.CancellationToken);
             return new Bootstrap
             {
